@@ -71,7 +71,7 @@ async def main():
         async with A.expect_download() as d: await A.click("#repPdf")
         dd=await d.value; pth=await dd.path(); chk("relatório baixa como PDF", open(pth,'rb').read(5)==b'%PDF-', dd.suggested_filename)
         await A.click("#repX")
-        await A.click(".tab-plus"); _it=await A.evaluate("[...document.querySelectorAll('#plusMenu .pm-i b')].map(b=>b.textContent)"); await A.keyboard.press("Escape"); chk("o menu do '+' oferece criar por texto e por foto pro admin (a IA só funciona depois que a chave da Anthropic entrar)", "Por texto" in _it and "Por foto" in _it, _it)
+        await A.click(".tab-plus"); _it=await A.evaluate("[...document.querySelectorAll('#plusMenu .pm-i b')].map(b=>b.textContent)"); await A.keyboard.press("Escape"); chk("o menu do '+' tem só 'Nova demanda' (Por texto e Por foto ficam escondidos até a chave da Anthropic entrar)", _it==["Nova demanda"], _it)
         print("\n== PERFIL NOVO + LIBERAÇÃO")
         _ANON=[k['api_key'] for k in requests.get(f"https://api.supabase.com/v1/projects/{REF}/api-keys?reveal=true", headers=M).json() if k['name']=='anon'][0]
         _r=requests.post(BASE+"/functions/v1/criar-perfil", headers={"apikey":_ANON,"Content-Type":"application/json"}, json={"nome":"Pessoa Full Teste","usuario":"tst.full","senha":"SenhaForte123","codigo":CODIGO}); chk("perfil criado (pelo caminho do código, que só os testes usam)", _r.status_code==200, _r.text[:80])

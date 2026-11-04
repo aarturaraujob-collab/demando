@@ -306,6 +306,14 @@ rep(r"""  function setMe(nome){
 # 19) Sarah (com H): a equipe da BM no código do app
 rep('"Celso","Sara","Arthur"', '"Celso","Sarah","Arthur"')
 
+# 20) Kadu (era Cadu) na FAF, Cleiton na BM; e a leitura por foto/texto (IA) fica escondida enquanto não houver a chave da Anthropic no servidor
+rep('"Malu","Cadu","Ester"', '"Malu","Kadu","Ester"')
+rep('"Celso","Sarah","Arthur","Mauro"]', '"Celso","Sarah","Arthur","Mauro","Cleiton"]')
+rep(r"""        $$('[data-act="photo"]').forEach(b => b.hidden = !canImg);
+        $$('[data-act="paste"]').forEach(b => b.hidden = false);""", r"""        const IA_ON = !!(window.DEMANDO && window.DEMANDO.leituraIA);   // só liga quando a chave ANTHROPIC_API_KEY estiver no Supabase
+        $$('[data-act="photo"]').forEach(b => b.hidden = !IA_ON || !canImg);
+        $$('[data-act="paste"]').forEach(b => b.hidden = !IA_ON);""")
+
 # 5) monta a página
 css_extra = "\n.sem-voltar #backTop,.sem-voltar #backD{display:none!important}\n@media (max-width:860px){.mtop .back-top{grid-column:1;grid-row:1}.mtop .brand{grid-column:2;grid-row:1}.mtop .mpage{grid-column:3;grid-row:1}}\n"
 

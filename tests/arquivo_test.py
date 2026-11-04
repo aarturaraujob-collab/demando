@@ -78,7 +78,9 @@ async def main():
       eq="'{Celso}'"
       ins("tst-rs1","RS aberta hoje","A fazer",None,H,adm,{"equipe":["Celso"]}); ins("tst-rs2","RS postada hoje","Postada",H,H,adm,{"equipe":["Celso"]}); ins("tst-rs3","RS entregue hoje","Entregue",H,H,adm,{"equipe":["Celso"]}); ins("tst-rs4","RS aberta mas arquivada","A fazer",None,H,adm,{"equipe":["Celso"],"arquivada_em":"2026-10-30T10:00:00Z"})
       rr=requests.post(f"{BASE}/functions/v1/enviar-push?simulado=1", headers={"x-push-secret":V['push_secret']}, json={"tipo":"resumo"}).json(); it=[x for x in rr.get('itens',[]) if x.get('pessoa')==uid]
-      chk("o resumo de hoje lista só 1 demanda (a aberta e não arquivada)", len(it)==1 and it[0]['titulo'].startswith('Hoje: 1 demanda'), it)
+      reais=sql(f"select count(*) n from public.demandas where 'Celso'=any(equipe) and prazo='{H}' and status not in ('Entregue','Postada') and cancelada_em is null and arquivada_em is null and id not like 'tst-%'")[0]['n']   # demandas REAIS do Celso hoje também entram na conta
+      esperado=f"Hoje: {1+reais} demanda"+("s" if 1+reais>1 else "")
+      chk("o resumo de hoje conta só a demanda aberta e não arquivada do teste (mais as reais do Celso, se houver)", len(it)==1 and it[0]['titulo'].startswith(esperado), (esperado, it))
       await ctx.close() if False else None
     finally:
       if uid: requests.delete(f"{BASE}/auth/v1/admin/users/{uid}", headers={"apikey":SERVICE,"Authorization":"Bearer "+SERVICE})

@@ -1353,7 +1353,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
     ["Finanças","Aliny"],["Obras","Amando"],["Gestão e Patrimônio","Luana"],["Agricultura","Luiz Lula"],["Gabinete Civil","Mariana Feijó"],["Esporte","Secretário de Esporte"]
   ];
   const SEC_NOMES = SECRETARIAS.map(x => x[0]);
-  const EQUIPES = {fed:["Juninho","Arthur","Malu","Cadu","Ester"], asc:["Juninho","Leopoldo","Celso","Sarah","Arthur","Mauro"]};
+  const EQUIPES = {fed:["Juninho","Arthur","Malu","Kadu","Ester"], asc:["Juninho","Leopoldo","Celso","Sarah","Arthur","Mauro","Cleiton"]};
   let EQUIPE = Array.from(new Set(EQUIPES.fed.concat(EQUIPES.asc)));
   const avColor = n => "c" + (EQUIPE.indexOf(n) >= 0 ? EQUIPE.indexOf(n) % 7 : 6);
   function fillPessoa(){
@@ -4009,8 +4009,9 @@ body.is-staff .fsel:has(#pessoa){display:none}
         const lim = await fn.limits().catch(() => null);
         sampleFn = fn;
         if (lim && lim.images){ canImg = true; imgMax = lim.images.maxCount || 4; $("#batFiles").accept = (lim.images.mediaTypes || ["image/*"]).join(","); }
-        $$('[data-act="photo"]').forEach(b => b.hidden = !canImg);
-        $$('[data-act="paste"]').forEach(b => b.hidden = false);
+        const IA_ON = !!(window.DEMANDO && window.DEMANDO.leituraIA);   // só liga quando a chave ANTHROPIC_API_KEY estiver no Supabase
+        $$('[data-act="photo"]').forEach(b => b.hidden = !IA_ON || !canImg);
+        $$('[data-act="paste"]').forEach(b => b.hidden = !IA_ON);
         render();
       }).catch(() => {});
       window.claude.use("downloads").then(d => { dl = d || null; }).catch(() => {});
@@ -4028,6 +4029,6 @@ body.is-staff .fsel:has(#pessoa){display:none}
 })();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
-<script>window.__BUILD="1d0b9dbba4";</script>
+<script>window.__BUILD="05e408aef9";</script>
 </body>
 </html>

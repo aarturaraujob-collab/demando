@@ -278,8 +278,8 @@ do $$ begin alter publication supabase_realtime add table public.recorrentes; ex
 -- 9. Dados iniciais (áreas padrão e secretarias)
 -- ---------------------------------------------------------------------
 insert into public.areas (id, sigla, nome, cor, equipe, padrao, ordem) values
-  ('fed', 'FAF', 'Federação Alagoana de Futebol', '#2F5BEA', array['Juninho','Arthur','Malu','Cadu','Ester'], true, 1),
-  ('asc', 'BM',  'Boca da Mata',                  '#10A36A', array['Juninho','Leopoldo','Celso','Sara','Arthur','Mauro'], true, 2)
+  ('fed', 'FAF', 'Federação Alagoana de Futebol', '#2F5BEA', array['Juninho','Arthur','Malu','Kadu','Ester'], true, 1),
+  ('asc', 'BM',  'Boca da Mata',                  '#10A36A', array['Juninho','Leopoldo','Celso','Sarah','Arthur','Mauro','Cleiton'], true, 2)
 on conflict (id) do nothing;
 
 insert into public.secretarias (nome, responsavel, ordem) values

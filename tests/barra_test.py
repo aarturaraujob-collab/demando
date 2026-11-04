@@ -18,7 +18,7 @@ BAR="""() => { const tb=document.querySelector('#tabbar'); const kids=[...tb.chi
   return { abas: kids.map(e=>e.classList.contains('tab-plus')?'+':(e.dataset.view||'?')), semAgenda: !tb.querySelector('[data-view=agenda]') && !document.querySelector('#sideViews [data-view=agenda]'), fab: getComputedStyle(document.querySelector('#fab')).display,
     dx: rp && rp.width ? Math.round((rp.left+rp.right)/2 - (r.left+r.right)/2) : null, plusVisivel: !!rp && rp.width>0, destaque: pl ? getComputedStyle(pl.querySelector('.tp-i')).backgroundImage.includes('gradient') : false, ativa: (tb.querySelector('[aria-current=true]')||{dataset:{}}).dataset.view } }"""
 async def menu(pg):
-    await pg.click(".tab-plus"); await pg.wait_for_selector("#plusMenu .pm-i", timeout=5000); await pg.wait_for_timeout(350)
+    await pg.click(".tab-plus"); await pg.wait_for_selector("#plusMenu .pm-i", timeout=5000); await pg.evaluate("Promise.all(document.getAnimations().map(a => a.finished))"); await pg.wait_for_timeout(300)
     return await pg.evaluate("(()=>{const m=document.querySelector('#plusMenu .pm-box').getBoundingClientRect(), t=document.querySelector('#tabbar').getBoundingClientRect(), p=document.querySelector('.tab-plus'); return {itens:[...document.querySelectorAll('#plusMenu .pm-i b')].map(b=>b.textContent), acimaDaBarra: m.bottom <= t.top+1, dentro: m.left>=0 && m.right<=innerWidth && m.top>=0, aberto: p.classList.contains('open') && p.getAttribute('aria-expanded')==='true'}})()")
 async def main():
   async with async_playwright() as p:
@@ -33,24 +33,19 @@ async def main():
         chk("o botão '+' flutuante antigo está escondido", g['fab']=='none', g['fab'])
         chk("o '+' fica no CENTRO da barra e em destaque", g['plusVisivel'] and abs(g['dx'])<=3 and g['destaque'], {"dx":g['dx'],"destaque":g['destaque']})
         await pg.screenshot(path=f"barra_{tema}_fechada.png")
-        m=await menu(pg); chk("tocar no '+' abre as 3 opções, em cima da barra, dentro da tela", m['itens']==["Nova demanda","Por texto","Por foto"] and m['acimaDaBarra'] and m['dentro'], m)
+        m=await menu(pg); chk("tocar no '+' abre o menu em cima da barra e dentro da tela, só com 'Nova demanda' (Por texto/Por foto ficam escondidos até a chave da Anthropic)", m['itens']==["Nova demanda"] and m['acimaDaBarra'] and m['dentro'], m)
         chk("o '+' vira '×' enquanto o menu está aberto", m['aberto']); await pg.screenshot(path=f"barra_{tema}_menu.png")
         if tema=="light":
             await pg.click("#plusMenu .pm-scrim", position={"x":20,"y":120}); await pg.wait_for_timeout(300); chk("tocar fora fecha o menu", await pg.locator("#plusMenu").count()==0)
             await menu(pg); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300); chk("Esc fecha o menu", await pg.locator("#plusMenu").count()==0)
             await menu(pg); await pg.click("#plusMenu .pm-i[data-op=new]"); await pg.wait_for_selector("#dlg[open]", timeout=5000); chk("'Nova demanda' abre o formulário em branco", await pg.locator("#plusMenu").count()==0 and await pg.evaluate("document.querySelector('#dlg').open && !document.querySelector('#fTitulo, #fTit, input[name=titulo]').value"))
-            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(500)
-            await menu(pg); await pg.click("#plusMenu .pm-i[data-op=paste]"); await pg.wait_for_selector("#batTxt", state="visible", timeout=5000); chk("'Por texto' abre a janela de colar o texto", True)
-            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(500)
-            await menu(pg)
-            async with pg.expect_file_chooser(timeout=6000) as fc: await pg.click("#plusMenu .pm-i[data-op=photo]")
-            chk("'Por foto' abre a escolha de foto do aparelho", fc.value is not None)
+            chk("no site os botões de câmera e de texto não existem (nem no cabeçalho)", await pg.evaluate("[...document.querySelectorAll('[data-act=photo],[data-act=paste]')].every(b=>b.hidden||b.offsetParent===null)"))
         await ctx.close()
       print("\n######## FUNCIONÁRIO DA BM (conta descartável)")
       uid_bx=cria_func("tst.bx")
       ctx=await b.new_context(**dev); await ctx.add_init_script(STUB); pg=await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); await entra(pg,"tst.bx","SenhaForte123"); g=await pg.evaluate(BAR)
       chk("funcionário: Início, Quadro, + (no meio), Mês, Minhas (igual ao admin, sem Mais)", g['abas']==['today','board','+','month','minhas'], g['abas']); chk("funcionário: o '+' fica no CENTRO da barra, igual ao admin", g['dx'] is not None and abs(g['dx'])<=3, g['dx'])
-      m=await menu(pg); chk("as 3 opções aparecem pro funcionário", m['itens']==["Nova demanda","Por texto","Por foto"], m['itens']); await pg.keyboard.press("Escape")
+      m=await menu(pg); chk("funcionário: o menu do '+' tem só 'Nova demanda'", m['itens']==["Nova demanda"], m['itens']); await pg.keyboard.press("Escape")
       await ctx.close()
       print("\n######## LEITOR (só visualiza)")
       requests.post(f"{BASE}/functions/v1/criar-perfil", json={"codigo":CODIGO,"nome":"Leitor Barra","usuario":"tst.lb","senha":"SenhaForte123"}); uid=sql("select id from public.pessoas where usuario='tst.lb'")[0]['id']; sql(f"insert into public.acessos values ('{uid}','asc')")
@@ -60,9 +55,9 @@ async def main():
       bm_id=uid_bx; sql(f"insert into public.preferencias(pessoa_id, dados) values ('{bm_id}', '{{\"view\":\"agenda\"}}'::jsonb) on conflict (pessoa_id) do update set dados='{{\"view\":\"agenda\"}}'::jsonb")
       ctx=await b.new_context(**dev); await ctx.add_init_script(STUB); pg=await ctx.new_page(); await entra(pg,"tst.bx","SenhaForte123"); g=await pg.evaluate(BAR); chk("com a Agenda salva como última tela, abre no Início", g['ativa']=='today', g['ativa']); await ctx.close()
       print("\n######## DESKTOP")
-      ctx=await b.new_context(viewport={"width":1280,"height":800}); await ctx.add_init_script(STUB); pg=await ctx.new_page(); await entra(pg,"admin",CRED["admin"])
+      bc=await p.chromium.launch(); ctx=await bc.new_context(viewport={"width":1280,"height":800}); await ctx.add_init_script(STUB)   # desktop no Chromium (o WebKit headless trava no layout largo); pg=await ctx.new_page(); await entra(pg,"admin",CRED["admin"])
       d=await pg.evaluate("({lateral:[...document.querySelectorAll('#sideViews [data-view]')].map(e=>e.dataset.view), barra: getComputedStyle(document.querySelector('#tabbar')).display, novo: !!document.querySelector('[data-act=new]:not(.f1)') && document.querySelector('[data-act=new]:not(.f1)').offsetParent!==null})")
-      chk("desktop: menu lateral sem Agenda (Início, Quadro, Mês, Mais)", d['lateral']==['today','board','month','mais'], d['lateral']); chk("desktop: sem barra de baixo e com o botão 'Nova demanda'", d['barra']=='none' and d['novo'], d); await ctx.close()
+      chk("desktop: menu lateral sem Agenda (Início, Quadro, Mês, Mais)", d['lateral']==['today','board','month','mais'], d['lateral']); chk("desktop: sem barra de baixo e com o botão 'Nova demanda'", d['barra']=='none' and d['novo'], d); await ctx.close(); await bc.close()
     finally:
       if uid: requests.delete(f"{BASE}/auth/v1/admin/users/{uid}", headers=SV)
       if 'uid_bx' in dir(): requests.delete(f"{BASE}/auth/v1/admin/users/{uid_bx}", headers=SV)

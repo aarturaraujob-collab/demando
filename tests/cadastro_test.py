@@ -23,11 +23,12 @@ async def main():
       areas=sql("select id, equipe from public.areas where id in ('fed','asc')"); eq={a['id']:a['equipe'] for a in areas}
       chk("BM tem 'Sarah' (com H) e não tem 'Sara'", 'Sarah' in eq['asc'] and 'Sara' not in eq['asc'], eq['asc'])
       chk("nenhuma demanda ficou com 'Sara'", sql("select count(*) n from public.demandas where 'Sara'=any(equipe)")[0]['n']==0)
-      ap=open(os.path.join(os.path.dirname(__file__),"..","app","index.html"),encoding="utf8").read(); chk("o app também usa 'Sarah'", '"Celso","Sarah","Arthur"' in ap and '"Sara"' not in ap)
+      ap=open(os.path.join(os.path.dirname(__file__),"..","app","index.html"),encoding="utf8").read(); chk("o app usa 'Sarah', 'Kadu' (era Cadu) e 'Cleiton' na BM", '"Celso","Sarah","Arthur","Mauro","Cleiton"' in ap and '"Malu","Kadu","Ester"' in ap and '"Sara"' not in ap and '"Cadu"' not in ap)
       ad=sql("select nome_equipe from public.pessoas where usuario='admin'")[0]['nome_equipe']; chk("admin: nome nos avisos é 'Admin' (sem Leopoldo)", ad=='Admin', ad)
       print("\n######## SERVIDOR")
       o=api({"acao":"opcoes"}).json(); nomes={a['sigla']:[n['nome'] for n in a['nomes']] for a in o['areas']}
-      chk("opções: só FAF e BM, com os nomes da equipe (Life não entra)", list(nomes)==['FAF','BM'] and nomes['BM']==['Juninho','Leopoldo','Celso','Sarah','Arthur','Mauro'], nomes)
+      chk("opções: só FAF e BM, com os nomes da equipe (Life não entra)", list(nomes)==['FAF','BM'] and nomes['BM']==['Juninho','Leopoldo','Celso','Sarah','Arthur','Mauro','Cleiton'], nomes)
+      ocup0={n['nome'] for a in o['areas'] for n in a['nomes'] if n['ocupado']}   # nomes que já têm perfil de verdade (o teste não mexe neles)
       chk("senha curta é recusada", api({"acao":"criar","area":"asc","nome":"Mauro","senha":"curta"}).status_code==400)
       chk("nome que não é da equipe daquela área é recusado", api({"acao":"criar","area":"asc","nome":"Malu","senha":"SenhaForte123"}).status_code==400)
       chk("área inventada é recusada", api({"acao":"criar","area":"xyz","nome":"Mauro","senha":"SenhaForte123"}).status_code==400)
@@ -38,7 +39,7 @@ async def main():
       chk("passo 1: 'Qual é a sua área?' com FAF e BM (cada um com o escudo)", areas_ui==[['fed','FAF',True],['asc','BM',True]], areas_ui)
       chk("não pede código da equipe", "código" not in (await pg.inner_text("#gate")).lower())
       await pg.click("#g-areas [data-area=asc]"); await pg.wait_for_selector("#g-nomes")
-      ns=await pg.evaluate("[...document.querySelectorAll('#g-nomes .op')].map(b=>[b.dataset.nome, b.disabled])"); chk("passo 2: 'Quem é você?' com a equipe da BM, todos livres", [n for n,_ in ns]==['Juninho','Leopoldo','Celso','Sarah','Arthur','Mauro'] and not any(d for _,d in ns), ns)
+      ns=await pg.evaluate("[...document.querySelectorAll('#g-nomes .op')].map(b=>[b.dataset.nome, b.disabled])"); chk("passo 2: 'Quem é você?' com a equipe da BM (os que já têm perfil aparecem desativados, os outros livres)", [n for n,_ in ns]==['Juninho','Leopoldo','Celso','Sarah','Arthur','Mauro','Cleiton'] and not any(d for n,d in ns if n not in ocup0) and all(d for n,d in ns if n in ocup0), ns)
       await pg.click("#g-nomes [data-nome=Mauro]"); await pg.wait_for_selector("#g-senha1")
       chk("passo 3: mostra o usuário que a pessoa vai usar (mauro)", "mauro" in await pg.inner_text("#g-usuario-info"))
       await pg.fill("#g-senha1","curta"); await pg.fill("#g-senha2","curta"); await pg.click("#g-enviar"); chk("senha curta: avisa", "8 caracteres" in await pg.inner_text("#g-erro"))
