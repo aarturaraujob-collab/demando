@@ -22,7 +22,7 @@ async def main():
       print("######## APARELHO 1 (conta compartilhada, primeira vez)")
       c1=await ch.new_context(viewport={'width':412,'height':915}, permissions=['notifications']); await c1.add_init_script(stub("https://push.example.invalid/dev1")); pg1=await c1.new_page(); pg1.on("dialog", lambda d: asyncio.ensure_future(d.accept())); pg1.on("pageerror", lambda e: errs.append(str(e))); await entra(pg1)
       chk("ao entrar, a janela 'Quem é você?' aparece sozinha", await pg1.evaluate(POP))
-      nomes=await pg1.evaluate("[...document.querySelectorAll('#whoDlg .who-b')].map(b=>b.textContent.trim().slice(1))"); chk("com os nomes da equipe da BM (e só)", sorted(nomes)==sorted(['Juninho','Leopoldo','Celso','Sara','Arthur','Mauro']), nomes)
+      nomes=await pg1.evaluate("[...document.querySelectorAll('#whoDlg .who-b')].map(b=>b.textContent.trim().slice(1))"); chk("com os nomes da equipe da BM (e só)", sorted(nomes)==sorted(['Juninho','Leopoldo','Celso','Sarah','Arthur','Mauro']), nomes)
       await pg1.screenshot(path="ap_pergunta.png")
       await pg1.click("#whoDlg .who-b:has-text('Celso')"); await pg1.wait_for_timeout(1500)
       chk("escolheu 'Celso': a janela fecha", not await pg1.evaluate(POP))

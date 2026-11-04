@@ -161,7 +161,11 @@ css.textContent = `body.gate>*:not(#gate):not(script):not(style){display:none!im
 #gate input{width:100%;min-height:46px;border:1px solid var(--line,#DDE2DE);background:var(--surface,#fff);border-radius:14px;padding:10px 14px;font:inherit;font-size:15px;color:inherit;text-transform:none;letter-spacing:0;font-weight:500}
 #gate button.p{min-height:46px;border:0;border-radius:14px;background:var(--ink,#121A17);color:var(--bg,#F3F4F1);font:inherit;font-weight:700;cursor:pointer}#gate button.p[disabled]{opacity:.5}
 #gate button.s{background:none;border:0;color:var(--muted,#5E6B66);font:inherit;font-weight:700;text-decoration:underline;padding:6px;cursor:pointer}
-#gate .er{margin:0;color:var(--late,#C4321E);font-weight:700;font-size:13px}`;
+#gate .er{margin:0;color:var(--late,#C4321E);font-weight:700;font-size:13px}
+#gate .gl{display:grid;gap:10px}
+#gate button.op{display:flex;align-items:center;gap:14px;min-height:58px;border:1px solid var(--line,#DDE2DE);background:var(--surface,#fff);border-radius:16px;padding:10px 16px;font:inherit;font-weight:800;font-size:17px;color:inherit;text-align:left;cursor:pointer}
+#gate button.op img{height:36px;width:auto;flex:none}#gate button.op small{display:block;font-weight:500;font-size:13px;color:var(--muted,#5E6B66)}
+#gate button.op[disabled]{opacity:.5;cursor:default}#gate .gu{text-align:center;margin:0;font-size:14px}`;
 document.head.append(css);
 let promptInstalar = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstalar = e; document.querySelectorAll(".g-inst").forEach(x => x.hidden = false); });
@@ -184,20 +188,39 @@ async function entrar(usuario, senha){
   if (r.error) return /rate|many/i.test(r.error.message) ? "Muitas tentativas. Espere um pouco." : "Usuário ou senha incorretos.";
   await seguir(); return null;
 }
-function telaCriar(){
-  const f = {}, campo = (id, rot, p) => { const i = h("input", Object.assign({ id:"g-" + id }, p)); f[id] = i; return h("label", null, rot, i); };
-  const e = h("p", { class:"er", id:"g-erro", hidden:true }), go = h("button", { class:"p", id:"g-enviar", type:"button" }, "Criar perfil");
-  go.addEventListener("click", async () => { e.hidden = true; go.disabled = true;
-    try {
-      const r = await fetch(CFG.url + "/functions/v1/criar-perfil", { method:"POST", headers:{ "Content-Type":"application/json", apikey:CFG.anon }, body:JSON.stringify({ nome:f.nome.value, usuario:f.usuario.value, senha:f.senha.value, codigo:f.codigo.value }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok){ e.textContent = j.erro || "Não deu pra criar o perfil agora."; e.hidden = false; go.disabled = false; return; }
-      const x = await entrar(f.usuario.value, f.senha.value); if (x) telaEntrar("Perfil criado. Agora entre com o seu usuário e a senha.");
-    } catch(_){ e.textContent = "Sem conexão. Tente de novo."; e.hidden = false; go.disabled = false; } });
-  tela(h("h2", null, "Criar perfil"), h("p", { class:"gs" }, "Depois de criar, um admin libera o seu acesso."),
-    campo("nome", "Seu nome", { autocomplete:"name", placeholder:"Nome e sobrenome" }), campo("usuario", "Usuário (pra entrar)", { autocapitalize:"none", spellcheck:"false", placeholder:"ex.: juninho" }),
-    campo("senha", "Senha (mínimo 8)", { type:"password", autocomplete:"new-password" }), campo("codigo", "Código da equipe", { autocapitalize:"characters", placeholder:"Pergunte ao admin" }),
-    e, go, h("button", { class:"s", id:"g-voltar", type:"button", onclick:() => telaEntrar() }, "Já tenho perfil"));
+const LOGO_AREA = { fed:"assets/faf-emblem.png", asc:"assets/bm-emblem.png" };
+const usuarioDe = nome => nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9._-]/g, "");
+async function chamarCadastro(corpo){
+  const r = await fetch(CFG.url + "/functions/v1/criar-perfil", { method:"POST", headers:{ "Content-Type":"application/json", apikey:CFG.anon }, body:JSON.stringify(corpo) });
+  return { ok:r.ok, status:r.status, j:await r.json().catch(() => ({})) };
+}
+async function telaCriar(){
+  tela(h("h2", null, "Criar perfil"), h("p", { class:"gs" }, "Carregando…"));
+  let areas; try { const x = await chamarCadastro({ acao:"opcoes" }); if (!x.ok) throw new Error("x"); areas = x.j.areas || []; } catch(_){ return telaEntrar("Sem conexão. Tente de novo."); }
+  const jaTenho = h("button", { class:"s", id:"g-voltar", type:"button", onclick:() => telaEntrar() }, "Já tenho perfil");
+  const passo1 = () => tela(h("h2", null, "Qual é a sua área?"), h("p", { class:"gs" }, "Escolha onde você trabalha."),
+    h("div", { class:"gl", id:"g-areas" }, ...areas.map(a => h("button", { class:"op", type:"button", "data-area":a.id, onclick:() => passo2(a) }, LOGO_AREA[a.id] ? h("img", { src:LOGO_AREA[a.id], alt:"" }) : null, h("span", null, a.sigla, h("small", null, a.nome))))), jaTenho);
+  const passo2 = (a, aviso) => tela(h("h2", null, "Quem é você?"), h("p", { class:"gs" }, "Toque no seu nome na equipe " + a.sigla + "."), aviso ? h("p", { class:"er" }, aviso) : null,
+    h("div", { class:"gl", id:"g-nomes" }, ...a.nomes.map(n => h("button", { class:"op", type:"button", "data-nome":n.nome, disabled:n.ocupado, onclick:() => passo3(a, n.nome) }, h("span", null, n.nome, n.ocupado ? h("small", null, "já tem perfil") : null)))),
+    h("button", { class:"s", id:"g-voltar", type:"button", onclick:passo1 }, "Voltar"));
+  const passo3 = (a, nome) => {
+    const s1 = h("input", { id:"g-senha1", type:"password", autocomplete:"new-password", placeholder:"Mínimo 8 caracteres" }), s2 = h("input", { id:"g-senha2", type:"password", autocomplete:"new-password", placeholder:"Digite de novo" });
+    const e = h("p", { class:"er", id:"g-erro", hidden:true }), go = h("button", { class:"p", id:"g-enviar", type:"button" }, "Criar meu perfil");
+    const erro = t => { e.textContent = t; e.hidden = false; go.disabled = false; };
+    go.addEventListener("click", async () => { e.hidden = true;
+      if (s1.value.length < 8) return erro("A senha precisa ter pelo menos 8 caracteres.");
+      if (s1.value !== s2.value) return erro("As duas senhas não são iguais.");
+      go.disabled = true;
+      try {
+        const x = await chamarCadastro({ acao:"criar", area:a.id, nome, senha:s1.value });
+        if (!x.ok) return x.status === 409 ? passo2(a, x.j.erro) : erro(x.j.erro || "Não deu pra criar o perfil agora.");
+        const r = await entrar(x.j.usuario, s1.value); if (r) telaEntrar("Perfil criado. Entre com o usuário " + x.j.usuario + " e a sua senha.");
+      } catch(_){ erro("Sem conexão. Tente de novo."); } });
+    tela(h("h2", null, "Crie a sua senha"), h("p", { class:"gs" }, nome + " · " + a.sigla),
+      h("p", { class:"gu", id:"g-usuario-info" }, "Pra entrar você vai usar o usuário ", h("b", null, usuarioDe(nome)), " e a senha que criar agora."),
+      h("label", null, "Senha", s1), h("label", null, "Repita a senha", s2), e, go, h("button", { class:"s", id:"g-voltar", type:"button", onclick:() => passo2(a) }, "Voltar"));
+  };
+  passo1();
 }
 function dicaInstalar(){
   if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) return null;
@@ -346,7 +369,7 @@ async function seguir(){
   API.acessos = (ac.data || []).map(x => x.area_id);
   if (!p.data.ativo) return telaAviso("Acesso desativado", "Fale com o admin pra voltar a usar o Demandô.");
   const admin = p.data.papel === "admin";
-  if (!admin && !visiveis.length) return telaAviso("Aguardando liberação", "Seu perfil foi criado. Assim que um admin liberar as suas áreas, elas aparecem aqui.", [h("button", { class:"p", id:"g-atualizar", onclick:seguir }, "Já liberaram? Atualizar")]);
+  if (!admin && !visiveis.length) return telaAviso("Aguardando liberação", (p.data.nome_equipe ? "Olá, " + p.data.nome_equipe + "! " : "") + "Seu perfil foi criado. Assim que o admin liberar o seu acesso, o app abre aqui.", [h("p", { class:"gs", id:"g-meu-usuario" }, "Seu usuário: " + p.data.usuario), h("button", { class:"p", id:"g-atualizar", onclick:seguir }, "Já liberaram? Atualizar")]);
   // o painel decide quem é admin e qual área mostrar pelo que está guardado no aparelho: deixamos isso coerente com a conta
   try {
     localStorage.setItem("cd-admhash", "ADM"); localStorage.setItem("cd-cfg", JSON.stringify(DOC_CONFIG));
@@ -361,6 +384,14 @@ async function seguir(){
   iniciarSino();
   iniciarAnexos();
   iniciarAtualizacao();
+  if (admin) avisarPedidos();
+}
+async function avisarPedidos(){
+  try {
+    const r = await sb.from("pessoas").select("id", { count:"exact", head:true }).not("pedido_area", "is", null); const n = r.count || 0; if (!n) return;
+    const t = h("div", { id:"pedidosT", role:"status", style:"position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:99999;background:#121A17;color:#fff;border-radius:16px;padding:14px 16px;font:700 14px/1.35 Manrope,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.3);text-align:center" }, n === 1 ? "1 pessoa pediu acesso. Libere em Mais > Pessoas." : n + " pessoas pediram acesso. Libere em Mais > Pessoas.");
+    document.body.append(t); setTimeout(() => t.remove(), 7000); t.addEventListener("click", () => t.remove());
+  } catch(_){}
 }
 (async () => { const { data: { session } } = await sb.auth.getSession(); if (session) seguir(); else telaEntrar(); })();
 })();

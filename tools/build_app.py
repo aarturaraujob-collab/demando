@@ -303,6 +303,9 @@ rep(r"""  function setMe(nome){
     if (nome && !confirm("Você é " + nome + "?\n\nDepois de confirmar, este aparelho fica como " + nome + " e não dá pra trocar.")) return false;
     meNome = nome;""")
 
+# 19) Sarah (com H): a equipe da BM no código do app
+rep('"Celso","Sara","Arthur"', '"Celso","Sarah","Arthur"')
+
 # 5) monta a página
 css_extra = "\n.sem-voltar #backTop,.sem-voltar #backD{display:none!important}\n@media (max-width:860px){.mtop .back-top{grid-column:1;grid-row:1}.mtop .brand{grid-column:2;grid-row:1}.mtop .mpage{grid-column:3;grid-row:1}}\n"
 

@@ -2,12 +2,12 @@
   let acessosTodos = [];
   async function panelPessoas(box){
     const API = window.DEMANDO_API, sbc = API.sb;
-    box.append(el("p",{class:"hint", style:"margin-bottom:12px"},"Quem cria um perfil aparece aqui sem acesso. Escolha o papel e as áreas e salve."));
+    box.append(el("p",{class:"hint", style:"margin-bottom:12px"},"Quem cria um perfil aparece aqui, no topo. Toque em Liberar (vira Membro na área que a pessoa escolheu) ou em Recusar. Se a pessoa trabalha nas duas áreas, marque a outra e salve."));
     const lista = el("div",{class:"list dml", id:"pessoasLista"}); box.append(lista);
     const [p, ac] = await Promise.all([sbc.from("pessoas").select("*").order("criado_em",{ascending:false}), sbc.from("acessos").select("*")]);
     if (p.error){ lista.append(el("p",{class:"hint"},"Não deu pra carregar agora.")); return; }
     acessosTodos = ac.data || [];
-    p.data.forEach(pe => lista.append(cartaoPessoa(pe)));
+    [...p.data].sort((x, y) => (y.pedido_area ? 1 : 0) - (x.pedido_area ? 1 : 0)).forEach(pe => lista.append(cartaoPessoa(pe)));
   }
   function cartaoPessoa(pe){
     const API = window.DEMANDO_API, sbc = API.sb;
@@ -42,7 +42,16 @@
       } catch(e){ toast("Sem conexão."); }
       bsenha.disabled = false;
     });
+    const pedido = !pe.pedido_area ? null : el("div",{class:"hint", style:"display:grid;gap:10px;background:color-mix(in srgb,var(--late,#C4321E) 8%,transparent);border-radius:14px;padding:12px", "data-pedido":pe.usuario},
+      el("b",{style:"font-size:15px"}, (pe.nome_equipe || pe.nome) + " pediu acesso à " + (LBL[pe.pedido_area] || pe.pedido_area)),
+      el("div",{style:"display:flex;gap:10px;flex-wrap:wrap"},
+        el("button",{type:"button", class:"btn pri", "data-liberar":pe.usuario, onclick:async e => { e.currentTarget.disabled = true;
+          const e1 = await sbc.from("pessoas").update({papel:"membro", pedido_area:null}).eq("id", pe.id), e2 = await sbc.from("acessos").insert({pessoa_id:pe.id, area_id:pe.pedido_area});
+          if (e1.error || e2.error) return toast("Não deu pra liberar."); toast("Liberado: " + (pe.nome_equipe || pe.nome)); renderMais(); }}, "Liberar na " + (LBL[pe.pedido_area] || pe.pedido_area)),
+        el("button",{type:"button", class:"btn", "data-recusar":pe.usuario, onclick:async e => { if (!confirm("Recusar o pedido de " + (pe.nome_equipe || pe.nome) + "? O perfil será apagado e o nome volta a ficar livre.")) return; e.currentTarget.disabled = true;
+          const r = await sbc.rpc("recusar_pedido", {p_id:pe.id}); if (r.error) return toast("Não deu pra recusar."); toast("Pedido recusado"); renderMais(); }}, "Recusar")));
     return el("div",{class:"rw dm" + (pend ? " today" : ""), style:"flex-direction:column;align-items:stretch;gap:12px;cursor:default", "data-pessoa":pe.usuario},
+      pedido,
       el("div",null, el("b",{style:"font-size:16px"}, pe.nome, pend ? el("span",{class:"novo", style:"margin-left:8px"}, "Aguardando") : null), el("div",{class:"hint"}, "@" + pe.usuario)),
       el("label",{class:"fl"}, "Papel", papel),
       el("label",{class:"fl"}, "Nome na equipe (pras notificações de escala)", nomeEq),

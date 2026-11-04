@@ -46,9 +46,9 @@ try:
     chk("dado antigo importado NÃO gera aviso", sem_aviso(n))
     n=sql("select count(*) n from public.push_log")[0]['n']; ins("p5","asc",[], por=adm); time.sleep(1)
     chk("demanda sem equipe NÃO gera aviso", sem_aviso(n, 3))
-    n=sql("select count(*) n from public.push_log")[0]['n']; sql("update public.demandas set equipe='{Celso,Sara}' where id='p5'"); r=espera(n)
+    n=sql("select count(*) n from public.push_log")[0]['n']; sql("update public.demandas set equipe='{Celso,Sarah}' where id='p5'"); r=espera(n)
     chk("escalar o Celso depois → 'Você foi escalado'", r and r['tipo']=='escala' and r['destinatarios']==1 and r['detalhe'][0]['titulo']=='Você foi escalado', r and r['tipo'])
-    n=sql("select count(*) n from public.push_log")[0]['n']; sql("update public.demandas set equipe='{Celso,Sara,Mauro}' where id='p5'"); r=espera(n)
+    n=sql("select count(*) n from public.push_log")[0]['n']; sql("update public.demandas set equipe='{Celso,Sarah,Mauro}' where id='p5'"); r=espera(n)
     chk("escalar outra pessoa NÃO avisa quem já estava", r and r['destinatarios']==0, r)
     n=sql("select count(*) n from public.push_log")[0]['n']; sql("update public.demandas set titulo='PUSH-p5 editado' where id='p5'")
     chk("editar o título NÃO gera aviso", sem_aviso(n, 3))
@@ -66,7 +66,9 @@ try:
     ins("p6","asc",["Celso"], prazo=hoje, por=uid); ins("p7","asc",["Celso"], prazo=hoje, status="Entregue", por=uid); ins("p8","asc",["Mauro"], prazo=hoje, por=uid)
     time.sleep(3); n=sql("select count(*) n from public.push_log")[0]['n']
     rr=requests.post(FN+"?simulado=1", headers={"x-push-secret":V['push_secret']}, json={"tipo":"resumo"}).json()
-    chk("resumo: avisa quem tem demanda aberta pra hoje (e só as abertas)", len(meus(rr))==1 and meus(rr)[0]['titulo'].startswith('Hoje: 1 demanda'), meus(rr))
+    reais=sql(f"select count(*) n from public.demandas where 'Celso'=any(equipe) and prazo='{hoje}' and status not in ('Entregue','Postada') and cancelada_em is null and arquivada_em is null and id !~ '^p[0-9]+$'")[0]['n']   # demandas REAIS do Celso hoje entram na conta do resumo
+    esperado=f"Hoje: {1+reais} demanda"+("s" if 1+reais>1 else "")
+    chk("resumo: avisa quem tem demanda aberta pra hoje (e só as abertas)", len(meus(rr))==1 and meus(rr)[0]['titulo'].startswith(esperado), (esperado, meus(rr)))
     sql(f"update public.pessoas set ativo=false where id='{uid}'"); rr=requests.post(FN+"?simulado=1", headers={"x-push-secret":V['push_secret']}, json={"tipo":"resumo"}).json()
     chk("pessoa desativada NÃO recebe", len(meus(rr))==0, meus(rr))
     print("== AGENDA")

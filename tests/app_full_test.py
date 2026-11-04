@@ -73,8 +73,9 @@ async def main():
         await A.click("#repX")
         await A.click(".tab-plus"); _it=await A.evaluate("[...document.querySelectorAll('#plusMenu .pm-i b')].map(b=>b.textContent)"); await A.keyboard.press("Escape"); chk("o menu do '+' oferece criar por texto e por foto pro admin (a IA só funciona depois que a chave da Anthropic entrar)", "Por texto" in _it and "Por foto" in _it, _it)
         print("\n== PERFIL NOVO + LIBERAÇÃO")
-        await B.goto(URL); await B.wait_for_selector("#g-criar"); await B.click("#g-criar")
-        await B.fill("#g-nome","Pessoa Full Teste"); await B.fill("#g-usuario","tst.full"); await B.fill("#g-senha","SenhaForte123"); await B.fill("#g-codigo",CODIGO); await B.click("#g-enviar")
+        _ANON=[k['api_key'] for k in requests.get(f"https://api.supabase.com/v1/projects/{REF}/api-keys?reveal=true", headers=M).json() if k['name']=='anon'][0]
+        _r=requests.post(BASE+"/functions/v1/criar-perfil", headers={"apikey":_ANON,"Content-Type":"application/json"}, json={"nome":"Pessoa Full Teste","usuario":"tst.full","senha":"SenhaForte123","codigo":CODIGO}); chk("perfil criado (pelo caminho do código, que só os testes usam)", _r.status_code==200, _r.text[:80])
+        await B.goto(URL); await B.wait_for_selector("#g-usuario"); await B.fill("#g-usuario","tst.full"); await B.fill("#g-senha","SenhaForte123"); await B.click("#g-entrar")
         await B.wait_for_selector("#g-atualizar", timeout=25000); chk("perfil criado e em 'Aguardando liberação'", True)
         await A.click("#tabbar [data-view=mais]"); await A.click(".mtabs button:has-text('Pessoas')"); await A.wait_for_selector("[data-pessoa='tst.full']")
         chk("pedido aparece em Pessoas como 'Aguardando'", "Aguardando" in await A.inner_text("[data-pessoa='tst.full']"))

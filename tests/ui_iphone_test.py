@@ -43,7 +43,7 @@ async def main():
         Bp=await (await b.new_context(**dev)).new_page(); Bp.on("pageerror", lambda e: errs.append(str(e))); Bp.on("dialog", lambda d: asyncio.ensure_future(d.accept())); await entra(Bp,"tst.q","SenhaForte123")
         chk("funcionário vê o cartão 'Quem é você?' logo no topo (antes do resumo)", await Bp.evaluate("(()=>{const c=document.querySelector('#meHold .who-pick'), s=document.querySelector('#sum'); return !!c && c.getBoundingClientRect().top < s.getBoundingClientRect().top + 1})()"))
         nomes=await Bp.evaluate("[...document.querySelectorAll('.who-b')].map(b=>b.textContent.replace('é você?','').trim().slice(1))")
-        chk("com os nomes da equipe DA ÁREA dele (BM) e só", sorted(nomes)==sorted(['Juninho','Leopoldo','Celso','Sara','Arthur','Mauro']), nomes)
+        chk("com os nomes da equipe DA ÁREA dele (BM) e só", sorted(nomes)==sorted(['Juninho','Leopoldo','Celso','Sarah','Arthur','Mauro']), nomes)
         await Bp.screenshot(path="ui2_quem.png")
         await Bp.click(".who-b:has-text('Celso')"); await Bp.wait_for_timeout(2500)
         chk("escolheu 'Celso': o Início segue mostrando a equipe toda (sem 'Olá, Celso')", "Olá, Celso" not in await Bp.inner_text("body")); await Bp.click("#tabbar [data-view=minhas]"); await Bp.wait_for_timeout(900); chk("na aba Minhas aparece 'Olá, Celso'", "Olá, Celso" in await Bp.inner_text("body"))

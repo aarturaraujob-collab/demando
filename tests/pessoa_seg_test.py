@@ -21,7 +21,7 @@ try:
     R({"usuario":"admin"}); chk("trocar o 'usuário' (NÃO deve)", est()['usuario']=='tst.seg', est()['usuario'])
     R({"email":"outra@x.com"}); chk("trocar o e-mail interno (NÃO deve)", est()['email'].startswith('demandasbm+tst.seg'), est()['email'])
     R({"nome_equipe":"Fulano Inexistente"}); chk("escolher um nome que não existe na equipe da área dela (NÃO deve)", est()['nome_equipe']!="Fulano Inexistente", est()['nome_equipe'])
-    R({"nome_equipe":"Sara"}); chk("escolher outro nome da equipe da BM (deve poder)", est()['nome_equipe']=="Sara", est()['nome_equipe'])
+    R({"nome_equipe":"Sarah"}); chk("escolher outro nome da equipe da BM (deve poder)", est()['nome_equipe']=="Sarah", est()['nome_equipe'])
     R({"nome":"Nome Novo"}); chk("mudar o próprio nome de exibição (deve poder)", est()['nome']=="Nome Novo")
 finally:
     if uid: requests.delete(f"{BASE}/auth/v1/admin/users/{uid}", headers=SV)
