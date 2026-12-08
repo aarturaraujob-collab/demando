@@ -2784,7 +2784,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
   $("#shotSave").addEventListener("click", async () => {
     if (!dl || !shotPages.length) return;
     const sv = $("#shotSave"); sv.disabled = true;
-    const g = shotMode === "semana" ? GRUPOS[shotFr] : null;
+    const g = null;   // só baixa a imagem, sem direcionar pra grupo
     const copied = g ? await copyText(g.frase) : false;
     let ok = 0;
     for (const p of shotPages){ if (await saveOne(p)) ok++; else break; }
@@ -4029,6 +4029,6 @@ body.is-staff .fsel:has(#pessoa){display:none}
 })();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
-<script>window.__BUILD="05e408aef9";</script>
+<script>window.__BUILD="34f092cce3";</script>
 </body>
 </html>
