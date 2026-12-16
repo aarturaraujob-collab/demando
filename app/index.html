@@ -1030,7 +1030,7 @@ dialog.mvd{border:0;border-radius:26px;padding:0;margin:auto;inset:0;width:min(9
 
 .sem-voltar #backTop,.sem-voltar #backD{display:none!important}
 @media (max-width:860px){.mtop .back-top{grid-column:1;grid-row:1}.mtop .brand{grid-column:2;grid-row:1}.mtop .mpage{grid-column:3;grid-row:1}}
-.solicb{background:var(--asc);margin-bottom:12px}.solicb .sq{background:#fff;color:var(--asc);font:800 22px Geist,Manrope,sans-serif}.solicb .go{font-size:26px;line-height:1}
+.shotrow{display:flex;gap:10px;margin:-6px 0 24px}.shotrow .shotb{margin:0;flex:1 1 0;min-width:0;padding:10px 12px 10px 10px;gap:10px;font-size:13.5px;line-height:1.2;text-align:left}.shotrow .shotb[hidden]{display:none}.shotrow .sq{width:38px;height:38px;flex:none}.solicb .sq{font:800 20px Geist,Manrope,sans-serif;color:var(--ink);background:#fff}.solicb.has .sq{background:var(--asc);color:#fff}
 
 @media (max-width:860px){
 .tabbar{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
@@ -1154,8 +1154,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
     <p class="notice" id="notice" hidden></p>
     <div id="meHold"></div>
     <section class="sum" id="sum" aria-label="Resumo por frente"></section>
-    <button type="button" class="shotb solicb" id="solicBtn" hidden></button>
-    <button type="button" class="shotb" id="shotBtn" hidden></button>
+    <div class="shotrow"><button type="button" class="shotb" id="shotBtn" hidden></button><button type="button" class="shotb solicb" id="solicBtn" hidden></button></div>
     <div id="view"></div>
   </main>
 </div>
@@ -3179,9 +3178,9 @@ body.is-staff .fsel:has(#pessoa){display:none}
   function updSolic(){
     const b = $("#solicBtn"); if (!b) return;
     let n = 0; try { n = role === "admin" ? novasSolic().length : 0; } catch(e){}
-    b.hidden = view !== "today" || !n;
+    b.hidden = view !== "today" || role !== "admin";
     if (!b.dataset.ok){ b.dataset.ok = "1"; b.addEventListener("click", () => { maisTab = "solic"; setView("mais"); }); }
-    if (n) b.replaceChildren(el("span",{class:"sq"}, String(n)), el("span",{class:"tx"}, n === 1 ? "1 solicitação chegou" : n + " solicitações chegaram"), el("span",{class:"go"}, "›"));
+    b.classList.toggle("has", n > 0); b.replaceChildren(el("span",{class:"sq"}, String(n)), el("span",{class:"tx"}, n === 1 ? "solicitação chegou" : n ? "solicitações chegaram" : "solicitações novas"));
   }
   function panelSenha(box){
     box.append(el("p",{class:"hint", style:"margin-bottom:12px"},"Trocar a senha tira o acesso de quem tem a antiga. As equipes precisam digitar a nova."));
@@ -4063,6 +4062,6 @@ body.is-staff .fsel:has(#pessoa){display:none}
 })();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
-<script>window.__BUILD="853a21ab0a";</script>
+<script>window.__BUILD="2ab59fcc57";</script>
 </body>
 </html>

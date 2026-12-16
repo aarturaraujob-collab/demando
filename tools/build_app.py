@@ -328,12 +328,12 @@ rep('  function panelSenha(box){', """  const novasSolic = () => items.filter(i 
   function updSolic(){
     const b = $("#solicBtn"); if (!b) return;
     let n = 0; try { n = role === "admin" ? novasSolic().length : 0; } catch(e){}
-    b.hidden = view !== "today" || !n;
+    b.hidden = view !== "today" || role !== "admin";
     if (!b.dataset.ok){ b.dataset.ok = "1"; b.addEventListener("click", () => { maisTab = "solic"; setView("mais"); }); }
-    if (n) b.replaceChildren(el("span",{class:"sq"}, String(n)), el("span",{class:"tx"}, n === 1 ? "1 solicitação chegou" : n + " solicitações chegaram"), el("span",{class:"go"}, "›"));
+    b.classList.toggle("has", n > 0); b.replaceChildren(el("span",{class:"sq"}, String(n)), el("span",{class:"tx"}, n === 1 ? "solicitação chegou" : n ? "solicitações chegaram" : "solicitações novas"));
   }
   function panelSenha(box){""")
-css_solic = ".solicb{background:var(--asc);margin-bottom:12px}.solicb .sq{background:#fff;color:var(--asc);font:800 22px Geist,Manrope,sans-serif}.solicb .go{font-size:26px;line-height:1}\n"
+css_solic = ".shotrow{display:flex;gap:10px;margin:-6px 0 24px}.shotrow .shotb{margin:0;flex:1 1 0;min-width:0;padding:10px 12px 10px 10px;gap:10px;font-size:13.5px;line-height:1.2;text-align:left}.shotrow .shotb[hidden]{display:none}.shotrow .sq{width:38px;height:38px;flex:none}.solicb .sq{font:800 20px Geist,Manrope,sans-serif;color:var(--ink);background:#fff}.solicb.has .sq{background:var(--asc);color:#fff}\n"
 
 rep('#sum .pane, #shotBtn,', '#sum .pane, #shotBtn, #solicBtn,')
 # 5) monta a página
@@ -435,7 +435,7 @@ css_extra += """
 .abn{position:relative}
 """
 h2 = h.replace(m.group(0), '<script type="text/plain" id="appcode">\n' + app + '</script>\n</body>')
-h2 = h2.replace('<button type="button" class="shotb" id="shotBtn" hidden></button>', '<button type="button" class="shotb solicb" id="solicBtn" hidden></button>\n    <button type="button" class="shotb" id="shotBtn" hidden></button>', 1)
+h2 = h2.replace('<button type="button" class="shotb" id="shotBtn" hidden></button>', '<div class="shotrow"><button type="button" class="shotb" id="shotBtn" hidden></button><button type="button" class="shotb solicb" id="solicBtn" hidden></button></div>', 1)
 h2 = h2.replace('body.vt :is(#areaBanner, #sum .pane, #shotBtn,', 'body.vt :is(#areaBanner, #sum .pane, #shotBtn, #solicBtn,')
 h2 = h2.replace("</style>", css_extra + "</style>", 1)
 _dup = '      <span class="sp"></span>\n      <button type="button" class="btn" id="detDup" hidden>Duplicar</button>'
