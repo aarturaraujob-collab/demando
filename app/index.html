@@ -1190,6 +1190,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
       <section class="fsec">
         <h4>Etapa e prazo</h4>
         <div class="fl"><span>Etapa</span><div class="pills" id="fStatus" role="group" aria-label="Etapa"></div></div>
+        <div class="fl"><span>Esta demanda é de</span><div class="pills" id="fArte" role="group" aria-label="Demanda de arte"></div></div>
         <label class="fl">Tipo<select id="fTipo"></select></label>
         <div class="row2">
           <label class="fl">Prazo<input id="fPrazo" type="date"></label>
@@ -1377,6 +1378,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
   const ini = n => n.trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
   const CK_PADRAO = ["Briefing recebido","Produção","Publicado"];
   const IC = {
+    artes:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.6-.3-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
     today:'<path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1h3.5v-5.5h4v5.5h3.5a1 1 0 0 0 1-1V9"/>',
     board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
     agenda:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
@@ -1417,14 +1419,16 @@ body.is-staff .fsel:has(#pessoa){display:none}
     img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/>'
   };
   const icon = n => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("class","i"); s.setAttribute("aria-hidden","true"); s.innerHTML = IC[n]; return s; };
-  const VIEWS = [["today","Início"],["board","Quadro"],["month","Mês"]];
+  const VIEWS = [["today","Início"],["board","Quadro"],["artes","Artes"],["month","Mês"]];
   const VIEWS_STAFF = VIEWS.concat([["minhas","Minhas"]]);
   const ADMIN_VIEWS = [["mais","Mais"]];
   const ALL_VIEWS = VIEWS.concat(ADMIN_VIEWS, [["minhas","Minhas"]]);
 
   let items = [], q = "", show = "all", view = "today", pessoa = "", secF = "";
   let db = null, col = null, editing = null, frente = "fed", canWrite = true;
-  let checklist = [], fStatus = "A fazer", fPri = "Média", calMonth = null, calSel = null;
+  let checklist = [], fStatus = "A fazer", fPri = "Média", calMonth = null, calSel = null, fArte = "Demanda comum";
+  const ARTE_OPC = ["Demanda comum", "Arte (designer)"];
+  function refItems(){ if (rawItems) items = rawItems.filter(i => areaIds().includes(i.frente) && !!i.arte === (view === "artes")); }
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1517,7 +1521,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
     customAreas = list.map(normArea).filter(Boolean).sort((a,b) => a.criado - b.criado);
     saveAreasLocal(); applyAreas();
     if (show !== "all" && !areaIds().includes(show)) show = "all";
-    if (rawItems) items = rawItems.filter(i => areaIds().includes(i.frente));
+    if (rawItems) refItems();
     fillPessoa(); render();
   }
   try { const c = JSON.parse(localStorage.getItem("cd-areas") || "[]"); if (Array.isArray(c)) customAreas = c.map(normArea).filter(Boolean); } catch(e){}
@@ -1618,7 +1622,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
   function scrollTopApp(){ const a = document.querySelector(".app"); if (a && a.scrollTo) a.scrollTo({top:0}); window.scrollTo({top:0}); }
   function setView(v){
     const ord = ALL_VIEWS.map(x => x[0]), same = v === view, dir = ord.indexOf(v) >= ord.indexOf(view) ? 1 : -1;
-    view = v; calSel = null; savePrefs(); render(); scrollTopApp();
+    view = v; calSel = null; refItems(); savePrefs(); render(); scrollTopApp();
     if (!same) animateIn(dir);
   }
   function setShow(f){ show = f; fillPessoa(); savePrefs(); render(); animateIn(0); }
@@ -1628,7 +1632,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
     $$("#mFr [data-fr]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fr === show)));
     $$("[data-ct]").forEach(s => { const k = s.dataset.ct; s.textContent = items.filter(i => isOpen(i) && (k==="all" || i.frente===k)).length; });
     const t = todayStr();
-    const titles = {today:"Início", board:"Quadro", agenda:"Agenda", month:"Calendário", minhas:"Minhas escalas", escala:"Minha escala", mais:"Mais"};
+    const titles = {today:"Início", board:"Quadro", artes:"Artes", agenda:"Agenda", month:"Calendário", minhas:"Minhas escalas", escala:"Minha escala", mais:"Mais"};
     document.body.classList.toggle("staff", role === "staff");
     document.body.classList.toggle("v-mais", view === "mais"); document.body.classList.toggle("v-minhas", view === "minhas"); document.body.classList.toggle("is-staff", role === "staff");
     const nUn = meNome ? unseenList().length : 0;
@@ -1881,7 +1885,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
     }
   }
 
-  function renderView(){ ({today:renderToday, board:renderBoard, agenda:renderAgenda, month:renderMonth, minhas:renderMinhasPage, escala:renderEscala, mais:renderMais})[view](); if (window.DEMANDO_API && (view === "today" || view === "mais")) $("#view").append(el("div",{class:"sair-box"}, el("button",{type:"button", class:"sair-b", onclick:() => { if (confirm("Sair da conta?")) window.DEMANDO_API.sair(); }}, icon("sair"), "Sair da conta"))); }
+  function renderView(){ ({today:renderToday, board:renderBoard, artes:renderBoard, agenda:renderAgenda, month:renderMonth, minhas:renderMinhasPage, escala:renderEscala, mais:renderMais})[view](); if (window.DEMANDO_API && (view === "today" || view === "mais")) $("#view").append(el("div",{class:"sair-box"}, el("button",{type:"button", class:"sair-b", onclick:() => { if (confirm("Sair da conta?")) window.DEMANDO_API.sair(); }}, icon("sair"), "Sair da conta"))); }
   function perguntarQuem(){
     if (role !== "staff" || meNome || !frOk() || !window.DEMANDO_API) return;
     try { if (sessionStorage.getItem("cd-pulou") === "1") return; } catch(e){}
@@ -2127,6 +2131,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
     $("#fLocal").value = src.local || "";
     fStatus = (it && it.status) || "A fazer"; pills($("#fStatus"), STATUS, fStatus, v => fStatus = v);
     fPri = src.prioridade || "Média"; pills($("#fPri"), PRIS, fPri, v => fPri = v);
+    fArte = ARTE_OPC[(it ? it.arte : view === "artes") ? 1 : 0]; pills($("#fArte"), ARTE_OPC, fArte, v => fArte = v);
     $("#fSolic").value = src.solicitante || "";
     $("#fSec").value = SEC_NOMES.includes(src.secretaria) ? src.secretaria : "";
     fEquipe = team(src).slice(); renderEquipe();
@@ -2158,7 +2163,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
       id: editing ? editing.id : "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,7),
       frente, titulo, tipo: $("#fTipo").value, prazo: $("#fPrazo").value || "",
       hora: $("#fHora").value || "", local: $("#fLocal").value.trim(),
-      prioridade: fPri, solicitante: $("#fSolic").value.trim(), secretaria: frente === "asc" ? $("#fSec").value : "", perfil: (PERFIS[frente] || []).includes(fPerfil) ? fPerfil : "", equipe: fEquipe.slice(), responsavel: fEquipe.join(", "),
+      prioridade: fPri, arte: fArte === ARTE_OPC[1], solicitante: $("#fSolic").value.trim(), secretaria: frente === "asc" ? $("#fSec").value : "", perfil: (PERFIS[frente] || []).includes(fPerfil) ? fPerfil : "", equipe: fEquipe.slice(), responsavel: fEquipe.join(", "),
       original: formOrig,
       link: $("#fLink").value.trim(), anexos: fAnexos.slice(), obs: $("#fObs").value.trim(), checklist: checklist.slice(),
       criado: editing ? (editing.criado || todayStr()) : todayStr(), criadoPor: editing ? (editing.criadoPor || "") : (myId || ""), status: editing ? editing.status : "A fazer"
@@ -3163,6 +3168,8 @@ body.is-staff .fsel:has(#pessoa){display:none}
     if (!novas.length) lista.append(el("p",{class:"hint", id:"solicVazia"},"Nenhuma solicitação esperando."));
     novas.forEach(s => {
       const prio = el("select",{"data-prio":s.protocolo}, ...["Média","Alta","Baixa"].map(p => el("option",{value:p}, "Prioridade " + p.toLowerCase())));
+      const arteCk = el("input",{type:"checkbox", "data-arte":s.protocolo}); arteCk.checked = s.tipos.some(t => t === "Card / arte" || t === "Material impresso");
+      const arteLb = el("label",{class:"hint", style:"display:flex;gap:8px;align-items:center"}, arteCk, "Demanda de arte (vai para a aba Artes, do designer)");
       const quando = s.evento_data ? "Evento: " + br(s.evento_data) + (s.evento_hora ? " às " + s.evento_hora.slice(0,5) : "") + (s.evento_local ? " · " + s.evento_local : "") : "";
       lista.append(el("div",{class:"rw dm today", style:"flex-direction:column;align-items:stretch;gap:10px;cursor:default", "data-solic":s.protocolo},
         el("div",null, el("b",{style:"font-size:16px"}, s.titulo), el("div",{class:"hint"}, s.secretaria + " · " + s.solicitante + " · " + s.protocolo)),
@@ -3173,11 +3180,11 @@ body.is-staff .fsel:has(#pessoa){display:none}
         s.link ? el("a",{href:s.link, target:"_blank", rel:"noopener"}, "Anexos") : null,
         s.obs ? el("div",{class:"hint"}, s.obs) : null,
         el("a",{href:"https://wa.me/55" + s.whatsapp.replace(/\D/g,"").replace(/^55/,""), target:"_blank", rel:"noopener"}, "WhatsApp " + zapF(s.whatsapp)),
-        prio,
+        prio, arteLb,
         el("div",{style:"display:flex;gap:10px;flex-wrap:wrap"},
           el("button",{type:"button", class:"btn pri", "data-aprovar":s.protocolo, onclick:async e => { e.currentTarget.disabled = true;
-            const a = await sbc.rpc("aprovar_solicitacao",{p_id:s.id, p_prioridade:prio.value}); if (a.error){ e.currentTarget.disabled = false; return toast("Não deu pra aprovar."); }
-            toast("Aprovada: virou demanda da BM"); tSolic = 0; renderMais(); }}, "Aprovar"),
+            const a = await sbc.rpc("aprovar_solicitacao",{p_id:s.id, p_prioridade:prio.value, p_arte:arteCk.checked}); if (a.error){ e.currentTarget.disabled = false; return toast("Não deu pra aprovar."); }
+            toast(arteCk.checked ? "Aprovada: virou arte, na aba Artes" : "Aprovada: virou demanda da BM"); tSolic = 0; renderMais(); }}, "Aprovar"),
           el("button",{type:"button", class:"btn", "data-recusar-sol":s.protocolo, onclick:async e => { const m = prompt("Motivo da devolução (a secretaria vai ver):"); if (!m || m.trim().length < 3) return;
             e.currentTarget.disabled = true; const a = await sbc.rpc("recusar_solicitacao",{p_id:s.id, p_motivo:m}); if (a.error){ e.currentTarget.disabled = false; return toast("Não deu pra devolver."); }
             toast("Devolvida"); tSolic = 0; renderMais(); }}, "Devolver"))));
@@ -4028,7 +4035,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
       try { db.collection("recorrentes").onSnapshot(snap => { recs = snap.docs.map(d => normRec(d.data())).filter(Boolean); if (view === "mais" && maisTab === "rec") renderMais(); gerarRecorrentes(); }, () => {}); } catch(e){}
       col.onSnapshot(snap => {
         rawItems = snap.docs.map(d => d.data()).filter(Boolean).map(d => normSt(Object.assign({}, d)));
-        items = rawItems.filter(i => areaIds().includes(i.frente));
+        refItems();
         render(); onItemsChanged(); gerarRecorrentes();
       }, () => notice("A conexão caiu. Recarregue a página para ver as atualizações."));
       try { cfgRef = db.collection("config").doc("admin"); } catch(e){ cfgRef = null; }
@@ -4076,6 +4083,6 @@ body.is-staff .fsel:has(#pessoa){display:none}
 })();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
-<script>window.__BUILD="d607091ca6";</script>
+<script>window.__BUILD="09c8076c20";</script>
 </body>
 </html>

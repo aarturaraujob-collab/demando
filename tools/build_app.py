@@ -462,6 +462,7 @@ h2 = h2.replace('<script type="text/plain" id="appcode">', libs + '<script type=
 pwa_head = '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icons/icon-192.png">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Demandô">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
 assert "<title>Demandô</title>" in h2; h2 = h2.replace("<title>Demandô</title>", "<title>Demandô</title>\n" + pwa_head, 1)
 h2 = h2.replace("</body>", '<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});</script>\n</body>')
+sys.path.insert(0, aqui); import patch_arte; h2 = patch_arte.aplicar(h2)  # aba Artes + botão de arte
 import hashlib
 h2 = h2.replace("</body>", '<script>window.__BUILD="__BUILD_ID__";</script>\n</body>')
 _bid = hashlib.sha1((h2 + "".join(open(os.path.join(aqui, f), encoding="utf-8").read() for f in ("adapter.js", "config.js", "pwa/sw.js"))).encode()).hexdigest()[:10]

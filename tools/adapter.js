@@ -33,14 +33,14 @@ async function todas(consulta){            // o Supabase devolve no máximo 1000
 }
 
 /* ---------- tradução painel <-> banco ---------- */
-const DEM_KEYS = { frente:"area_id", titulo:"titulo", tipo:"tipo", prazo:"prazo", hora:"hora", local:"local", status:"status", prioridade:"prioridade", solicitante:"solicitante",
+const DEM_KEYS = { frente:"area_id", titulo:"titulo", tipo:"tipo", prazo:"prazo", hora:"hora", local:"local", status:"status", prioridade:"prioridade", solicitante:"solicitante", arte:"arte",
   secretaria:"secretaria", perfil:"perfil", equipe:"equipe", obs:"obs", original:"original", link:"link", checklist:"checklist", anexos:"anexos", historico:"historico", entregue:"entregue", recorrente:"recorrente_id" };
 const NULAVEIS = new Set(["tipo","prazo","hora","local","solicitante","secretaria","perfil","obs","original","link","entregue","recorrente_id"]);
 const PRIS = ["Baixa","Média","Alta"];
 function demPartial(p){ const row = {}; for (const [k, v] of Object.entries(p || {})){ const c = DEM_KEYS[k]; if (!c) continue;
   row[c] = c === "prioridade" ? (PRIS.includes(v) ? v : "Média") : NULAVEIS.has(c) ? nz(v) : v; } return row; }
 const demDe = r => ({ id:r.id, frente:r.area_id, titulo:r.titulo, tipo:sz(r.tipo), prazo:sz(r.prazo), hora:r.hora ? String(r.hora).slice(0, 5) : "", local:sz(r.local), status:r.status,
-  prioridade:r.prioridade, solicitante:sz(r.solicitante), secretaria:sz(r.secretaria), perfil:sz(r.perfil), equipe:r.equipe || [], responsavel:(r.equipe || []).join(", "), link:sz(r.link), obs:sz(r.obs),
+  prioridade:r.prioridade, arte:!!r.arte, solicitante:sz(r.solicitante), secretaria:sz(r.secretaria), perfil:sz(r.perfil), equipe:r.equipe || [], responsavel:(r.equipe || []).join(", "), link:sz(r.link), obs:sz(r.obs),
   original:sz(r.original), checklist:r.checklist || [], anexos:r.anexos || [], historico:r.historico || [], criado:sz(r.criado), criadoEm:ms(r.criado_em), entregue:sz(r.entregue),
   recorrente:sz(r.recorrente_id), nComent:r.n_coment || 0, criadoPor:r.criado_por || "", criadoPorNome:sz(r.criado_por_nome), arquivadaEm:r.arquivada_em ? ms(r.arquivada_em) : 0, canceladaEm:r.cancelada_em ? ms(r.cancelada_em) : 0 });
 const areaDe = r => r.removida ? null : ({ id:r.id, sigla:r.sigla, nome:r.nome, cor:r.cor, equipe:r.equipe || [], perfis:r.perfis || [], tipos:r.tipos || [], soAdmin:!!r.so_admin, hash:"T", criado:ms(r.criado_em) });
