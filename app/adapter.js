@@ -389,9 +389,9 @@ async function seguir(){
 async function avisarPedidos(){
   try {
     const r = await sb.from("pessoas").select("id", { count:"exact", head:true }).not("pedido_area", "is", null); const n = r.count || 0;
-    const rs = await sb.from("demandas").select("id", { count:"exact", head:true }).eq("criado_por_nome", "Central").eq("status", "A fazer").filter("equipe", "eq", "{}").is("cancelada_em", null).is("arquivada_em", null); const ns = rs.count || 0;
+    const ns = 0;
     if (!n && !ns) return;
-    const msg = [ns ? (ns === 1 ? "1 pedido de secretaria sem equipe no quadro (Mais > Solicitações)." : ns + " pedidos de secretarias sem equipe no quadro (Mais > Solicitações).") : "", n ? (n === 1 ? "1 pessoa pediu acesso. Libere em Mais > Pessoas." : n + " pessoas pediram acesso. Libere em Mais > Pessoas.") : ""].filter(Boolean).join(" ");
+    const msg = [n ? (n === 1 ? "1 pessoa pediu acesso. Libere em Mais > Pessoas." : n + " pessoas pediram acesso. Libere em Mais > Pessoas.") : ""].filter(Boolean).join(" ");
     const t = h("div", { id:"pedidosT", role:"status", style:"position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:99999;background:#121A17;color:#fff;border-radius:16px;padding:14px 16px;font:700 14px/1.35 Manrope,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.3);text-align:center" }, msg);
     document.body.append(t); setTimeout(() => t.remove(), 7000); t.addEventListener("click", () => t.remove());
   } catch(_){}

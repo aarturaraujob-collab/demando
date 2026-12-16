@@ -83,11 +83,17 @@ async def main():
       pa=await ctx.new_page(); pa.on("pageerror", lambda e: errs.append(str(e)))
       sql(f"update demandas set status='A fazer', cancelada_em=null where id='{d[0]['id']}'")
       await pa.goto(URL+"/index.html"); await pa.wait_for_selector("#g-usuario"); await pa.fill("#g-usuario","admin"); await pa.fill("#g-senha",ADM); await pa.click("#g-entrar"); await pa.wait_for_selector("#tabbar", timeout=30000); await pa.wait_for_timeout(2000)
-      chk("aviso ao abrir: pedidos de secretarias sem equipe", await pa.locator('#pedidosT').count()==1 and "secretaria" in await pa.locator('#pedidosT').inner_text())
+      await pa.wait_for_selector("#solicBtn:not([hidden])", timeout=20000); bt=await pa.locator("#solicBtn").inner_text()
+      chk("home mostra o botão 'N solicitações chegaram'", re.search(r"\d+\s*solicita", bt) and "chegaram" in bt or "chegou" in bt, bt)
+      await pa.click("#solicBtn"); await pa.wait_for_selector(f'[data-solic="{proto}"]', timeout=20000); chk("tocar no botão abre a lista das solicitações", True)
       await pa.click('#tabbar [data-view=board]'); await pa.wait_for_timeout(1500); body=await pa.locator("#app, main, body").first.inner_text()
       chk("a demanda aparece no Quadro do Demandô", "Card da vacinação (teste)" in body)
       await pa.click('#tabbar [data-view=mais]'); await pa.wait_for_selector('.mtabs'); await pa.click('.mtabs button:has-text("Solicitações")'); await pa.wait_for_selector(f'[data-solic="{proto}"]', timeout=20000)
       card=await pa.locator(f'[data-solic="{proto}"]').inner_text(); chk("Mais > Solicitações mostra secretaria, quem pediu, WhatsApp e situação", "Secretaria de Teste Central" in card and "Ana Teste" in card and ZAPM in card and "A fazer · sem equipe" in card, card[:240])
+      await pa.click('#tabbar [data-view=today]'); await pa.wait_for_timeout(600)
+      sql(f"update demandas set equipe=array['Celso'] where id='{d[0]['id']}'"); sql(f"update demandas set equipe=array['Celso'] where id='{d2[0]['id']}'")
+      await pa.reload(); await pa.wait_for_selector("#tabbar", timeout=30000); await pa.wait_for_timeout(2500); bt2=(await pa.locator("#solicBtn").inner_text()) if await pa.locator("#solicBtn:not([hidden])").count() else ""
+      chk("ao escalar a equipe, o pedido sai da contagem do botão", not re.search(r"\b"+re.escape(bt.split()[0])+r"\s+solicita", bt2) or bt2 != bt, f"{bt!r} -> {bt2!r}")
       chk("sem erros de JavaScript", not errs, errs)
     finally:
       print("\n######## LIMPEZA")

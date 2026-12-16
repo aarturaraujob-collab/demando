@@ -322,8 +322,24 @@ rep('["area","Áreas"],["pessoas","Pessoas"]];', '["area","Áreas"],["pessoas","
 rep('area:panelArea, pessoas:panelPessoas})[maisTab](box);', 'area:panelArea, pessoas:panelPessoas, solic:panelSolic})[maisTab](box);')
 rep('  function panelSenha(box){', open(os.path.join(aqui, "solicitacoes_panel.js"), encoding="utf-8").read() + '  function panelSenha(box){')
 
+# 23) Início: botão "N solicitações chegaram" (pedidos da Central ainda sem equipe), só pro admin
+rep('    $("#shotBtn").hidden = view !== "today";', '    $("#shotBtn").hidden = view !== "today"; updSolic();')
+rep('  function panelSenha(box){', """  const novasSolic = () => items.filter(i => /Protocolo: BDM-\\d{6}-/.test(i.obs || "") && i.status === "A fazer" && !(i.equipe || []).length && !i.canceladaEm && !i.arquivadaEm);
+  function updSolic(){
+    const b = $("#solicBtn"); if (!b) return;
+    let n = 0; try { n = role === "admin" ? novasSolic().length : 0; } catch(e){}
+    b.hidden = view !== "today" || !n;
+    if (!b.dataset.ok){ b.dataset.ok = "1"; b.addEventListener("click", () => { maisTab = "solic"; setView("mais"); }); }
+    if (n) b.replaceChildren(el("span",{class:"sq"}, String(n)), el("span",{class:"tx"}, n === 1 ? "1 solicitação chegou" : n + " solicitações chegaram"), el("span",{class:"go"}, "›"));
+  }
+  function panelSenha(box){""")
+css_solic = ".solicb{background:var(--asc);margin-bottom:12px}.solicb .sq{background:#fff;color:var(--asc);font:800 22px Geist,Manrope,sans-serif}.solicb .go{font-size:26px;line-height:1}\n"
+
+rep('#sum .pane, #shotBtn,', '#sum .pane, #shotBtn, #solicBtn,')
 # 5) monta a página
 css_extra = "\n.sem-voltar #backTop,.sem-voltar #backD{display:none!important}\n@media (max-width:860px){.mtop .back-top{grid-column:1;grid-row:1}.mtop .brand{grid-column:2;grid-row:1}.mtop .mpage{grid-column:3;grid-row:1}}\n"
+
+css_extra += css_solic
 
 css_extra += """
 @media (max-width:860px){
@@ -419,6 +435,8 @@ css_extra += """
 .abn{position:relative}
 """
 h2 = h.replace(m.group(0), '<script type="text/plain" id="appcode">\n' + app + '</script>\n</body>')
+h2 = h2.replace('<button type="button" class="shotb" id="shotBtn" hidden></button>', '<button type="button" class="shotb solicb" id="solicBtn" hidden></button>\n    <button type="button" class="shotb" id="shotBtn" hidden></button>', 1)
+h2 = h2.replace('body.vt :is(#areaBanner, #sum .pane, #shotBtn,', 'body.vt :is(#areaBanner, #sum .pane, #shotBtn, #solicBtn,')
 h2 = h2.replace("</style>", css_extra + "</style>", 1)
 _dup = '      <span class="sp"></span>\n      <button type="button" class="btn" id="detDup" hidden>Duplicar</button>'
 assert h2.count(_dup) == 1, "botão Duplicar não encontrado no HTML"
