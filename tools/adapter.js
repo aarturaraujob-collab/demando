@@ -388,8 +388,11 @@ async function seguir(){
 }
 async function avisarPedidos(){
   try {
-    const r = await sb.from("pessoas").select("id", { count:"exact", head:true }).not("pedido_area", "is", null); const n = r.count || 0; if (!n) return;
-    const t = h("div", { id:"pedidosT", role:"status", style:"position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:99999;background:#121A17;color:#fff;border-radius:16px;padding:14px 16px;font:700 14px/1.35 Manrope,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.3);text-align:center" }, n === 1 ? "1 pessoa pediu acesso. Libere em Mais > Pessoas." : n + " pessoas pediram acesso. Libere em Mais > Pessoas.");
+    const r = await sb.from("pessoas").select("id", { count:"exact", head:true }).not("pedido_area", "is", null); const n = r.count || 0;
+    const rs = await sb.from("solicitacoes").select("id", { count:"exact", head:true }).eq("status", "recebida"); const ns = rs.count || 0;
+    if (!n && !ns) return;
+    const msg = [ns ? (ns === 1 ? "1 solicitação nova das secretarias (Mais > Solicitações)." : ns + " solicitações novas das secretarias (Mais > Solicitações).") : "", n ? (n === 1 ? "1 pessoa pediu acesso. Libere em Mais > Pessoas." : n + " pessoas pediram acesso. Libere em Mais > Pessoas.") : ""].filter(Boolean).join(" ");
+    const t = h("div", { id:"pedidosT", role:"status", style:"position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:99999;background:#121A17;color:#fff;border-radius:16px;padding:14px 16px;font:700 14px/1.35 Manrope,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.3);text-align:center" }, msg);
     document.body.append(t); setTimeout(() => t.remove(), 7000); t.addEventListener("click", () => t.remove());
   } catch(_){}
 }

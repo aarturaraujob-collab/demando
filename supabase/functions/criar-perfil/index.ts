@@ -1,6 +1,6 @@
 // Demandô · cadastro. A pessoa escolhe a ÁREA (FAF/BM) e o NOME na lista da equipe e cria a própria senha. Sem código.
 // O perfil nasce SEM acesso (leitor, com o pedido anotado): o admin libera com um toque em Mais > Pessoas.
-// Ações: {acao:"opcoes"} lista áreas e nomes (com os já usados) · {acao:"criar", area, nome, senha}.
+// Ações: {acao:"criar_secretaria", secretaria, nome, senha} (Central de Demandas) · {acao:"opcoes"} lista áreas e nomes (com os já usados) · {acao:"criar", area, nome, senha}.
 // (O caminho antigo com "codigo" da equipe continua existindo só pra testes e pra uso do admin.)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -46,6 +46,26 @@ Deno.serve(async (req) => {
   };
   const senha = String(b.senha ?? "");
   if (senha.length < 8) return json({ erro: "A senha precisa ter pelo menos 8 caracteres." }, 400);
+
+  // ---------- secretaria da Prefeitura: escreve o nome da secretaria e o próprio nome; só pode mandar pedidos na Central ----------
+  if (acao === "criar_secretaria") {
+    const secretaria = String(b.secretaria ?? "").trim().replace(/\s+/g, " ").slice(0, 60), nome = String(b.nome ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
+    if (secretaria.length < 3 || nome.length < 2) return json({ erro: "Escreva o nome da secretaria e o seu nome." }, 400);
+    if (await limite()) return json({ erro: "Muitos cadastros agora. Tente de novo daqui a pouco." }, 429);
+    const primeiro = limpa(nome).split(" ")[0].replace(/[^a-z0-9]/g, ""), sec = limpa(secretaria).replace(/^(secretaria|sec\.?)\s+(municipal\s+)?(de |da |do |das |dos )?/, "").replace(/[^a-z0-9]/g, "").slice(0, 14);
+    const candidatos = [`${primeiro}.${sec}`, `${primeiro}.${sec}.${Math.floor(Math.random() * 900 + 100)}`];
+    let uid = "", usuario = "";
+    for (const c of candidatos) {
+      if (c.length < 3 || RESERVADOS.has(c)) continue;
+      const r = await sb.auth.admin.createUser({ email: emailDe(c), password: senha, email_confirm: true, user_metadata: { nome, usuario: c } });
+      if (!r.error) { uid = r.data.user!.id; usuario = c; break; }
+      if (!/already|registered|exists|duplicate/i.test(r.error.message)) return json({ erro: "Não deu pra criar o perfil agora." }, 500);
+    }
+    if (!uid) return json({ erro: "Não deu pra criar o perfil agora." }, 500);
+    const { error } = await sb.from("pessoas").update({ papel: "solicitante", secretaria }).eq("id", uid);
+    if (error) { await sb.auth.admin.deleteUser(uid); return json({ erro: "Não deu pra criar o perfil agora." }, 500); }
+    return json({ ok: true, usuario, mensagem: "Perfil criado. Já pode entrar e fazer o seu pedido." });
+  }
 
   // ---------- cadastro novo: área + nome + senha ----------
   if (acao === "criar") {

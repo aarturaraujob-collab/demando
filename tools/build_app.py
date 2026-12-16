@@ -317,6 +317,11 @@ rep(r"""        $$('[data-act="photo"]').forEach(b => b.hidden = !canImg);
 # 21) baixar a imagem direto, sem abrir/copiar frase do grupo
 rep('const g = shotMode === "semana" ? GRUPOS[shotFr] : null;', 'const g = null;   // só baixa a imagem, sem direcionar pra grupo')
 
+# 22) Central de Demandas: aba "Solicitações" em Mais (fila das secretarias)
+rep('["area","Áreas"],["pessoas","Pessoas"]];', '["area","Áreas"],["pessoas","Pessoas"],["solic","Solicitações"]];')
+rep('area:panelArea, pessoas:panelPessoas})[maisTab](box);', 'area:panelArea, pessoas:panelPessoas, solic:panelSolic})[maisTab](box);')
+rep('  function panelSenha(box){', open(os.path.join(aqui, "solicitacoes_panel.js"), encoding="utf-8").read() + '  function panelSenha(box){')
+
 # 5) monta a página
 css_extra = "\n.sem-voltar #backTop,.sem-voltar #backD{display:none!important}\n@media (max-width:860px){.mtop .back-top{grid-column:1;grid-row:1}.mtop .brand{grid-column:2;grid-row:1}.mtop .mpage{grid-column:3;grid-row:1}}\n"
 

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Central de Demandas · Boca da Mata</title>
+<meta name="theme-color" content="#F3F4F1">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F1;--surface:#fff;--sunk:#ECEEEA;--ink:#121A17;--muted:#5E6B66;--line:#DDE2DE;--bm:#0E7A4D;--bm-soft:#E1F2EA;--late:#C4321E;--late-soft:#FBE7E3;--warn:#A86A12;--warn-soft:#FBF0DC}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1311;--surface:#161E1B;--sunk:#111816;--ink:#E8EEEB;--muted:#9AA8A2;--line:#26332E;--bm:#55D497;--bm-soft:#16352A;--late:#FF8270;--late-soft:#3A1C17;--warn:#F0B65A;--warn-soft:#3A2C12}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Manrope,system-ui,sans-serif;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 0 14px}
+.logo{width:40px;height:40px;border-radius:12px;background:#121A17;display:grid;place-items:center;color:#fff;font:800 22px Manrope}
+header b{font-size:17px;letter-spacing:-.01em;display:block;line-height:1.15}
+header small{color:var(--muted);font-weight:600;font-size:13px}
+header .sair{margin-left:auto}
+h1{font:700 40px/1 "Barlow Condensed",Manrope,sans-serif;margin:6px 0 4px;letter-spacing:-.01em}
+.tag{display:inline-block;background:var(--bm-soft);color:var(--bm);font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px;letter-spacing:.04em}
+.sub{color:var(--muted);margin:6px 0 16px;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+label.fl{display:grid;gap:6px;font-weight:700;font-size:14px;margin-bottom:14px}
+label.fl small{font-weight:500;color:var(--muted)}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;width:100%;min-height:48px}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--bm);outline-offset:1px;border-color:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 14px;font:700 14px Manrope;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:15px;font:800 16px Manrope;min-height:52px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.mini{width:auto;min-height:38px;padding:8px 14px;font-size:14px}
+.btn[disabled]{opacity:.5}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:14px;padding:4px;margin-bottom:16px}
+.seg button{border:0;background:none;border-radius:11px;padding:11px;font:800 14px Manrope;color:var(--muted);min-height:44px}
+.seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.err{background:var(--late-soft);color:var(--late);border-radius:12px;padding:11px 13px;font-weight:700;font-size:14px;margin:0 0 14px}
+.ok{background:var(--bm-soft);color:var(--bm);border-radius:14px;padding:16px;font-weight:700}
+.proto{font:800 26px Manrope;letter-spacing:.02em;margin:6px 0}
+.hint{color:var(--muted);font-size:13px;font-weight:600}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item:first-child{border-top:0;padding-top:0}
+.item b{display:block;font-size:16px}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:12px;margin-top:6px}
+.b-recebida{background:var(--warn-soft);color:var(--warn)}
+.b-aprovada{background:var(--bm-soft);color:var(--bm)}
+.b-recusada{background:var(--late-soft);color:var(--late)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">ô</div>
+    <div><b>Demandô · Central BM</b><small>Prefeitura de Boca da Mata</small></div>
+    <button class="btn sec mini sair hide" id="sair" type="button">Sair</button>
+  </header>
+
+  <main id="app"></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+(function(){
+"use strict";
+const CFG = window.DEMANDO;
+const sb = window.supabase.createClient(CFG.url, CFG.anon, { auth: { storageKey: "central-auth", persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+const $app = document.getElementById("app"), $sair = document.getElementById("sair");
+const TIPOS = ["Card / arte","Cobertura (foto e/ou vídeo)","Matéria para o site","Nota oficial","Vídeo / reels","Divulgação de evento ou campanha","Material impresso","Carro de som / spot de rádio","Atendimento à imprensa","Outro"];
+const COM_EVENTO = ["Cobertura (foto e/ou vídeo)","Divulgação de evento ou campanha","Atendimento à imprensa"];
+const ROTULO = { recebida: "Recebida", aprovada: "Aprovada", recusada: "Recusada" };
+
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})){ const v = attrs[k]; if (v === false || v == null) continue; if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "class") e.className = v; else e.setAttribute(k, v === true ? "" : v); }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const emailDe = u => { const [l, d] = CFG.emailCentral.split("@"); return l + "+" + norm(u) + "@" + d; };
+const guarda = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(_){} };
+const pega = k => { try { return localStorage.getItem(k) || ""; } catch(_){ return ""; } };
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const br = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "";
+const amanha = () => { const d = new Date(); d.setDate(d.getDate() + 1); return iso(d); };
+const msgErro = e => (e && e.message) ? e.message : "Não deu pra concluir agora. Tente de novo.";
+const tela = (...n) => $app.replaceChildren(...n.filter(x => x != null && x !== false));
+
+/* ---------- entrar / criar perfil ---------- */
+async function telaEntrada(aba){
+  aba = aba || "entrar";
+  $sair.classList.add("hide");
+  const erroBox = h("p", { class: "err hide", role: "alert" });
+  const falha = t => { erroBox.textContent = t; erroBox.classList.remove("hide"); };
+  const seg = h("div", { class: "seg", role: "tablist" },
+    h("button", { type: "button", role: "tab", "aria-selected": String(aba === "entrar"), onclick: () => telaEntrada("entrar") }, "Já tenho perfil"),
+    h("button", { type: "button", role: "tab", "aria-selected": String(aba === "criar"), onclick: () => telaEntrada("criar") }, "Criar perfil"));
+  let corpo;
+  if (aba === "entrar"){
+    const u = h("input", { id: "usuario", autocomplete: "username", autocapitalize: "none", autocorrect: "off", value: pega("central-usuario") });
+    const s = h("input", { id: "senha", type: "password", autocomplete: "current-password" });
+    const b = h("button", { class: "btn", type: "submit", id: "entrar" }, "Entrar");
+    corpo = h("form", { novalidate: true, onsubmit: async e => {
+      e.preventDefault(); b.disabled = true; erroBox.classList.add("hide");
+      const r = await sb.auth.signInWithPassword({ email: emailDe(u.value), password: s.value });
+      b.disabled = false;
+      if (r.error) return falha("Usuário ou senha incorretos.");
+      guarda("central-usuario", norm(u.value)); seguir();
+    } },
+      h("label", { class: "fl" }, "Usuário", u), h("label", { class: "fl" }, "Senha", s), b);
+  } else {
+    const dl = h("datalist", { id: "secs" });
+    sb.from("secretarias").select("nome").order("ordem").then(r => (r.data || []).forEach(x => dl.append(h("option", { value: x.nome }))));
+    const sec = h("input", { id: "secretaria", list: "secs", maxlength: "60", placeholder: "Ex.: Secretaria de Saúde", autocomplete: "off" });
+    const nome = h("input", { id: "nome", maxlength: "60", autocomplete: "name", placeholder: "Seu nome" });
+    const s1 = h("input", { id: "senha1", type: "password", autocomplete: "new-password", placeholder: "Mínimo 8 caracteres" });
+    const s2 = h("input", { id: "senha2", type: "password", autocomplete: "new-password" });
+    const b = h("button", { class: "btn", type: "submit", id: "criar" }, "Criar perfil");
+    corpo = h("form", { novalidate: true, onsubmit: async e => {
+      e.preventDefault(); erroBox.classList.add("hide");
+      if (sec.value.trim().length < 3 || nome.value.trim().length < 2) return falha("Escreva o nome da secretaria e o seu nome.");
+      if (s1.value.length < 8) return falha("A senha precisa ter pelo menos 8 caracteres.");
+      if (s1.value !== s2.value) return falha("As duas senhas não são iguais.");
+      b.disabled = true;
+      try {
+        const r = await fetch(CFG.url + "/functions/v1/criar-perfil", { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.anon, Authorization: "Bearer " + CFG.anon }, body: JSON.stringify({ acao: "criar_secretaria", secretaria: sec.value, nome: nome.value, senha: s1.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok){ b.disabled = false; return falha(j.erro || "Não deu pra criar o perfil agora."); }
+        guarda("central-usuario", j.usuario);
+        const l = await sb.auth.signInWithPassword({ email: emailDe(j.usuario), password: s1.value });
+        if (l.error){ b.disabled = false; return falha("Perfil criado, mas não consegui entrar. Use a aba Já tenho perfil. Seu usuário: " + j.usuario); }
+        guarda("central-novo-usuario", j.usuario); seguir();
+      } catch(_){ b.disabled = false; falha("Sem conexão. Tente de novo."); }
+    } },
+      h("label", { class: "fl" }, "Qual é a sua secretaria?", sec, dl), h("label", { class: "fl" }, "Seu nome", nome),
+      h("label", { class: "fl" }, "Crie uma senha", s1), h("label", { class: "fl" }, "Repita a senha", s2), b);
+  }
+  tela(h("h1", null, aba === "entrar" ? "Entrar" : "Criar perfil"),
+    h("p", { class: "sub" }, "Peça aqui cobertura, arte, nota e tudo que precisar da Comunicação. Leva menos de 1 minuto."),
+    seg, erroBox, h("div", { class: "card" }, corpo));
+}
+
+/* ---------- depois de entrar ---------- */
+let pessoa = null;
+async function seguir(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return telaEntrada();
+  const p = await sb.from("pessoas").select("nome,papel,secretaria,ativo").eq("id", session.user.id).maybeSingle();
+  pessoa = p.data;
+  if (!pessoa) { await sb.auth.signOut(); return telaEntrada(); }
+  if (pessoa.papel !== "solicitante"){
+    await sb.auth.signOut(); $sair.classList.add("hide");
+    return tela(h("h1", null, "Acesso da equipe"), h("p", { class: "sub" }, "Esta página é só para as secretarias fazerem pedidos. A equipe da Comunicação entra no Demandô."),
+      h("a", { class: "btn", href: "../", style: "text-decoration:none" }, "Ir para o Demandô"));
+  }
+  if (!pessoa.ativo){ await sb.auth.signOut(); return tela(h("h1", null, "Acesso pausado"), h("p", { class: "sub" }, "Fale com a Comunicação para liberar o seu acesso.")); }
+  $sair.classList.remove("hide"); $sair.onclick = async () => { await sb.auth.signOut(); telaEntrada(); };
+  telaPedido();
+}
+
+/* ---------- novo pedido ---------- */
+function telaPedido(feito){
+  const sel = new Set();
+  const erroBox = h("p", { class: "err hide", role: "alert" });
+  const falha = t => { erroBox.textContent = t; erroBox.classList.remove("hide"); erroBox.scrollIntoView({ block: "center", behavior: "smooth" }); };
+  const evento = h("div", { class: "hide", id: "bloco-evento" });
+  const dataEv = h("input", { type: "date", id: "evento-data", min: amanha() });
+  const horaEv = h("input", { type: "time", id: "evento-hora" });
+  const localEv = h("input", { id: "evento-local", maxlength: "200", placeholder: "Onde vai ser" });
+  evento.append(h("div", { class: "row2" }, h("label", { class: "fl" }, "Data do evento", dataEv), h("label", { class: "fl" }, "Hora", horaEv)), h("label", { class: "fl" }, "Local", localEv));
+  const prazoLbl = h("span", null, "Para quando precisa estar pronto?");
+  const prazo = h("input", { type: "date", id: "prazo", min: amanha() });
+  const chips = h("div", { class: "chips", id: "tipos" }, ...TIPOS.map(t => h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: e => {
+    const b = e.currentTarget; if (sel.has(t)){ sel.delete(t); b.setAttribute("aria-pressed", "false"); } else { sel.add(t); b.setAttribute("aria-pressed", "true"); }
+    const ev = TIPOS.some(x => sel.has(x) && COM_EVENTO.includes(x)); evento.classList.toggle("hide", !ev);
+    prazoLbl.textContent = ev ? "Prazo para entrega do material (opcional)" : "Para quando precisa estar pronto?";
+  } }, t)));
+  const titulo = h("input", { id: "titulo", maxlength: "120", placeholder: "Ex.: Campanha de vacinação contra a gripe" });
+  const desc = h("textarea", { id: "descricao", maxlength: "1000", placeholder: "O quê, quem e onde, em 2 ou 3 linhas" });
+  const zap = h("input", { id: "whatsapp", type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "(82) 9 0000-0000", value: pega("central-whatsapp") });
+  const link = h("input", { id: "link", type: "url", maxlength: "500", placeholder: "Link do Drive com fotos, logo, texto (opcional)" });
+  const obs = h("textarea", { id: "obs", maxlength: "1000", placeholder: "Opcional", style: "min-height:64px" });
+  const b = h("button", { class: "btn", type: "submit", id: "enviar" }, "Enviar pedido");
+  const form = h("form", { novalidate: true, onsubmit: async e => {
+    e.preventDefault(); erroBox.classList.add("hide");
+    if (!sel.size) return falha("Escolha o que você precisa.");
+    if (titulo.value.trim().length < 3) return falha("Dê um título ao pedido.");
+    if (desc.value.trim().length < 3) return falha("Descreva rapidamente o pedido.");
+    if (zap.value.replace(/\D/g, "").length < 8) return falha("Informe um WhatsApp para a equipe falar com você.");
+    const ev = [...sel].some(x => COM_EVENTO.includes(x));
+    if (ev && (!dataEv.value || !localEv.value.trim())) return falha("Informe a data e o local do evento.");
+    if (!ev && !prazo.value) return falha("Informe até quando o material precisa estar pronto.");
+    const alvo = new Date((ev ? dataEv.value : prazo.value) + "T" + (ev && horaEv.value ? horaEv.value : "23:59") + ":00");
+    if (alvo.getTime() < Date.now() + 24 * 3600e3) return falha("O pedido precisa chegar com pelo menos 24 horas de antecedência.");
+    b.disabled = true;
+    guarda("central-whatsapp", zap.value.trim());
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await sb.from("solicitacoes").insert({ perfil_id: session.user.id, whatsapp: zap.value.trim(), tipos: [...sel], titulo: titulo.value, descricao: desc.value,
+      evento_data: ev ? dataEv.value : null, evento_hora: ev && horaEv.value ? horaEv.value : null, evento_local: ev ? localEv.value.trim() : null,
+      prazo: prazo.value || null, link: link.value.trim() || null, obs: obs.value.trim() || null }).select("protocolo").single();
+    b.disabled = false;
+    if (r.error) return falha(msgErro(r.error));
+    telaPedido(r.data.protocolo);
+  } },
+    erroBox, h("p", { class: "hint", style: "margin:0 0 8px" }, "O que você precisa? (pode marcar mais de um)"), chips, h("div", { style: "height:16px" }),
+    h("label", { class: "fl" }, "Título", titulo), h("label", { class: "fl" }, "Descrição curta", desc), evento,
+    h("label", { class: "fl" }, prazoLbl, prazo), h("label", { class: "fl" }, "Seu WhatsApp", zap),
+    h("label", { class: "fl" }, "Anexos", link), h("label", { class: "fl" }, "Observações", obs), b);
+  const ok = !feito ? null : h("div", { class: "ok", id: "ok-protocolo" }, "Pedido enviado! Guarde o protocolo:", h("div", { class: "proto" }, feito), h("div", { style: "font-weight:600;font-size:14px" }, "A Comunicação vai analisar e você acompanha o andamento abaixo."));
+  const novo = pega("central-novo-usuario"); if (novo) guarda("central-novo-usuario", null);
+  tela(h("span", { class: "tag" }, "BM · " + (pessoa.secretaria || "")), h("h1", null, "Nova demanda"),
+    h("p", { class: "sub" }, "Olá, " + pessoa.nome.split(" ")[0] + "."),
+    novo ? h("div", { class: "ok", style: "margin-bottom:14px" }, "Perfil criado! Para voltar depois, o seu usuário é:", h("div", { class: "proto" }, novo)) : null,
+    ok, ok ? h("div", { style: "height:14px" }) : null, h("div", { class: "card" }, form), h("div", { id: "meus" }));
+  carregaMeus();
+}
+
+async function carregaMeus(){
+  const box = document.getElementById("meus"); if (!box) return;
+  const r = await sb.rpc("minhas_solicitacoes");
+  if (r.error || !r.data || !r.data.length) return;
+  box.replaceChildren(h("div", { class: "card" }, h("b", { style: "font-size:17px;display:block;margin-bottom:10px" }, "Meus pedidos"),
+    ...r.data.map(x => h("div", { class: "item", "data-protocolo": x.protocolo },
+      h("b", null, x.titulo), h("div", { class: "hint" }, x.protocolo + " · " + x.tipos.join(", ")),
+      h("span", { class: "badge b-" + x.status }, x.status === "aprovada" && x.etapa ? "Aprovada · " + x.etapa : ROTULO[x.status]),
+      x.status === "recusada" && x.motivo ? h("div", { class: "hint", style: "margin-top:6px" }, "Motivo: " + x.motivo) : null))));
+}
+
+seguir();
+})();
+</script>
+</body>
+</html>
