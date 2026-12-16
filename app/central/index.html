@@ -316,7 +316,7 @@ async function acompanhar(){
     if (!r.ok || !Array.isArray(d)) return saida.replaceChildren(h("p", { class: "lead" }, "Não deu pra consultar agora. Tente de novo."));
     if (!d.length) return saida.replaceChildren(h("p", { class: "lead" }, "Não encontrei pedidos com esses dados. Confira o protocolo e o WhatsApp usado no pedido."));
     saida.replaceChildren(...d.map(x => h("div", { class: "it", "data-protocolo": x.protocolo }, h("b", null, x.titulo), h("small", null, x.protocolo + " · " + x.tipos.join(", ")),
-      h("span", { class: "st " + x.status }, x.status === "recebida" ? "Recebida, na análise da Comunicação" : x.status === "aprovada" ? "Aprovada" + (x.etapa ? ", " + (ETAPA[x.etapa] || x.etapa) : "") : "Não aprovada"),
+      h("span", { class: "st " + (x.cancelada || x.status === "recusada" ? "recusada" : "aprovada") }, x.cancelada ? "Cancelado pela Comunicação" : x.status === "recusada" ? "Não aprovado" : "Recebido pela Comunicação" + (x.etapa ? ", " + (ETAPA[x.etapa] || x.etapa) : "")),
       x.status === "recusada" && x.motivo ? h("small", { style: "margin-top:6px" }, "Motivo: " + x.motivo) : null)));
   };
   mostra([h("h1", null, "Acompanhar pedidos"), h("p", { class: "lead" }, lista.length ? "Seus pedidos feitos neste aparelho. Confirme o WhatsApp usado." : "Digite o protocolo e o WhatsApp usado no pedido."),

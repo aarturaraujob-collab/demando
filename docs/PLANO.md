@@ -89,6 +89,6 @@ subo as funções e configuro o que for preciso.
 - Página aberta, sem login nem perfil: `app/central/index.html` (5 passos: o que, quando, detalhes, quem, revisar). Quem pede digita secretaria, nome e WhatsApp (ficam salvos no aparelho).
 - Pedido entra pela Edge Function `receber-solicitacao` (isca anti-robô, limites por WhatsApp/IP/hora) e grava em `solicitacoes` (migrations 012 e 013). Regras no banco (trigger `t_solic_antes`): 24h de antecedência, evento exige data e local, outros tipos exigem prazo.
 - Acompanhar: RPC `consultar_solicitacoes(protocolos, whatsapp)` (protocolo + WhatsApp certos). 
-- Triagem: Mais > Solicitações (`tools/solicitacoes_panel.js`): Aprovar = `aprovar_solicitacao` (cria demanda da BM em A fazer, sem equipe); Recusar = `recusar_solicitacao` com motivo. Aviso ao abrir o app (`avisarPedidos`).
+- Pedido entra DIRETO no quadro da BM (migration 014: trigger `solic_depois` cria a demanda em A fazer, sem equipe, criado por "Central"). Mais > Solicitações lista quem pediu, WhatsApp e situação; aviso ao abrir o app conta os pedidos de secretarias sem equipe.
 - Fora da v1: upload de anexo (só link do Drive), push ao admin, lista de secretarias (tabela `secretarias` não é legível por anônimo).
-- Teste: `tests/central_test.py` (41 checagens, limpa o que cria).
+- Teste: `tests/central_test.py` (42 checagens, limpa o que cria).
