@@ -3157,6 +3157,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
     const r = await sbc.from("solicitacoes").select("*").order("criado_em",{ascending:false}).limit(80);
     if (r.error){ lista.append(el("p",{class:"hint"},"Não deu pra carregar agora.")); return; }
     const br = s => s ? s.slice(8,10) + "/" + s.slice(5,7) : "";
+    const zapF = z => { const d = String(z || "").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,""); return d.length === 11 ? "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7) : d.length === 10 ? "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6) : z; };
     const novas = r.data.filter(s => s.status === "recebida").reverse(), tratadas = r.data.filter(s => s.status !== "recebida").slice(0, 20);
     if (!novas.length) lista.append(el("p",{class:"hint", id:"solicVazia"},"Nenhuma solicitação nova."));
     novas.forEach(s => {
@@ -3170,7 +3171,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
         s.prazo ? el("div",{class:"hint"}, "Entrega até " + br(s.prazo)) : null,
         s.link ? el("a",{href:s.link, target:"_blank", rel:"noopener"}, "Anexos") : null,
         s.obs ? el("div",{class:"hint"}, s.obs) : null,
-        el("a",{href:"https://wa.me/55" + s.whatsapp.replace(/\D/g,"").replace(/^55/,""), target:"_blank", rel:"noopener"}, "WhatsApp " + s.whatsapp),
+        el("a",{href:"https://wa.me/55" + s.whatsapp.replace(/\D/g,"").replace(/^55/,""), target:"_blank", rel:"noopener"}, "WhatsApp " + zapF(s.whatsapp)),
         prio,
         el("div",{style:"display:flex;gap:10px;flex-wrap:wrap"},
           el("button",{type:"button", class:"btn pri", "data-aprovar":s.protocolo, onclick:async e => { e.currentTarget.disabled = true;
@@ -4065,6 +4066,6 @@ body.is-staff .fsel:has(#pessoa){display:none}
 })();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
-<script>window.__BUILD="b431f683c2";</script>
+<script>window.__BUILD="0b4d115bd1";</script>
 </body>
 </html>

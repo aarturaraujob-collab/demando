@@ -9,234 +9,334 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F3F4F1;--surface:#fff;--sunk:#ECEEEA;--ink:#121A17;--muted:#5E6B66;--line:#DDE2DE;--bm:#0E7A4D;--bm-soft:#E1F2EA;--late:#C4321E;--late-soft:#FBE7E3;--warn:#A86A12;--warn-soft:#FBF0DC}
-@media (prefers-color-scheme:dark){:root{--bg:#0D1311;--surface:#161E1B;--sunk:#111816;--ink:#E8EEEB;--muted:#9AA8A2;--line:#26332E;--bm:#55D497;--bm-soft:#16352A;--late:#FF8270;--late-soft:#3A1C17;--warn:#F0B65A;--warn-soft:#3A2C12}}
-*{box-sizing:border-box}
+:root{--paper:#F3F4F1;--surface:#fff;--sunk:#E7EAE5;--ink:#121A17;--muted:#5E6B66;--line:#D6DCD7;--bm:#0E7A4D;--bm-ink:#fff;--sun:#F5B82E;--late:#C4321E;--late-soft:#FBE7E3;--warn:#8A5A0B;--warn-soft:#FBF0DC;--ok-soft:#DDF0E6}
+@media (prefers-color-scheme:dark){:root{--paper:#0D1311;--surface:#161E1B;--sunk:#1E2824;--ink:#E8EEEB;--muted:#9AA8A2;--line:#2B3833;--bm:#3FCB8B;--bm-ink:#06140E;--late:#FF8270;--late-soft:#3A1C17;--warn:#F0B65A;--warn-soft:#3A2C12;--ok-soft:#16352A}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Manrope,system-ui,sans-serif;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
-.wrap{max-width:560px;margin:0 auto}
-header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 0 14px}
-.logo{width:40px;height:40px;border-radius:12px;background:#121A17;display:grid;place-items:center;color:#fff;font:800 22px Manrope}
-header b{font-size:17px;letter-spacing:-.01em;display:block;line-height:1.15}
-header small{color:var(--muted);font-weight:600;font-size:13px}
-header .sair{margin-left:auto}
-h1{font:700 40px/1 "Barlow Condensed",Manrope,sans-serif;margin:6px 0 4px;letter-spacing:-.01em}
-.tag{display:inline-block;background:var(--bm-soft);color:var(--bm);font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px;letter-spacing:.04em}
-.sub{color:var(--muted);margin:6px 0 16px;font-size:15px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
-label.fl{display:grid;gap:6px;font-weight:700;font-size:14px;margin-bottom:14px}
-label.fl small{font-weight:500;color:var(--muted)}
-input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;width:100%;min-height:48px}
-textarea{min-height:92px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--bm);outline-offset:1px;border-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:600 16px/1.45 Manrope,system-ui,sans-serif;min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--bm);outline-offset:2px}
+.app{max-width:640px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 20px}
+header{display:flex;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 0 10px}
+.logo{width:38px;height:38px;border-radius:11px;background:#121A17;color:#fff;display:grid;place-items:center;font:800 21px Manrope;flex:none}
+.brand{line-height:1.15;min-width:0;white-space:nowrap}.brand b{display:block;font-size:16px;font-weight:800}.brand span{font-size:12.5px;color:var(--muted);font-weight:600}
+.hd-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.clock{font:800 14px Manrope;font-variant-numeric:tabular-nums;background:var(--sunk);border-radius:999px;padding:7px 12px;min-width:62px;text-align:center}
+.clock.meta{background:var(--sun);color:#121A17}
+.pill{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;cursor:pointer;min-height:38px}
+.prog{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:10px 0 0}
+.prog i{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden;position:relative}
+.prog i::after{content:"";position:absolute;inset:0;background:var(--bm);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+.prog i.on::after{transform:scaleX(1)}
+main{flex:1;padding:26px 0 24px;outline:none}
+.step{animation:in .32s cubic-bezier(.3,.7,.2,1)}
+.step.back{animation-name:inb}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes inb{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+h1,h2{font:700 clamp(44px,12vw,68px)/.92 "Barlow Condensed",Manrope,sans-serif;letter-spacing:-.005em;margin:0 0 10px}
+.lead{color:var(--muted);font-size:16px;margin:0 0 22px;max-width:46ch}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:14px;min-height:112px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.tile .ic{width:40px;height:40px;border-radius:12px;background:var(--sunk);display:grid;place-items:center;transition:background .15s}
+.tile svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font-size:15px;line-height:1.2;font-weight:800}
+.tile small{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.3;margin-top:-6px}
+.tile[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper);animation:pop .28s}
+.tile[aria-pressed=true] small{color:color-mix(in srgb,var(--paper) 70%,transparent)}
+.tile[aria-pressed=true] .ic{background:var(--bm);color:var(--bm-ink)}
+.tile[aria-pressed=true]::after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121A17' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.025)}100%{transform:none}}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 20px 10px;margin:0 -20px;scroll-snap-type:x proximity;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:62px;scroll-snap-align:start;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:10px 0 9px;text-align:center;cursor:pointer;line-height:1.1}
+.day span{display:block;font-size:12px;color:var(--muted);font-weight:700;text-transform:lowercase}
+.day b{display:block;font:700 30px/1.05 "Barlow Condensed",Manrope;margin:3px 0 1px}
+.day em{font-style:normal;font-size:12px;color:var(--muted);font-weight:700}
+.day[aria-pressed=true]{background:var(--bm);border-color:var(--bm);color:var(--bm-ink)}
+.day[aria-pressed=true] span,.day[aria-pressed=true] em{color:inherit;opacity:.85}
+.fl{display:grid;gap:7px;margin:0 0 16px;font-weight:800;font-size:14px}
+.fl small{font-weight:600;color:var(--muted);font-size:13px}
+input[type=text],input[type=tel],input[type=url],input[type=date],input[type=time],textarea{width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;min-height:52px;font-weight:600;font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.4}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.7;font-weight:500}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 14px;font:700 14px Manrope;min-height:44px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:15px;font:800 16px Manrope;min-height:52px;cursor:pointer}
-.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.btn.mini{width:auto;min-height:38px;padding:8px 14px;font-size:14px}
-.btn[disabled]{opacity:.5}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:14px;padding:4px;margin-bottom:16px}
-.seg button{border:0;background:none;border-radius:11px;padding:11px;font:800 14px Manrope;color:var(--muted);min-height:44px}
-.seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.err{background:var(--late-soft);color:var(--late);border-radius:12px;padding:11px 13px;font-weight:700;font-size:14px;margin:0 0 14px}
-.ok{background:var(--bm-soft);color:var(--bm);border-radius:14px;padding:16px;font-weight:700}
-.proto{font:800 26px Manrope;letter-spacing:.02em;margin:6px 0}
-.hint{color:var(--muted);font-size:13px;font-weight:600}
-.item{border-top:1px solid var(--line);padding:14px 0}
-.item:first-child{border-top:0;padding-top:0}
-.item b{display:block;font-size:16px}
-.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:12px;margin-top:6px}
-.b-recebida{background:var(--warn-soft);color:var(--warn)}
-.b-aprovada{background:var(--bm-soft);color:var(--bm)}
-.b-recusada{background:var(--late-soft);color:var(--late)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;min-height:42px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.count{justify-self:end;font-size:12px;color:var(--muted);font-weight:700}
+.more{background:none;border:0;padding:6px 0;color:var(--bm);font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:11px 13px;font-size:13.5px;font-weight:700;margin-top:6px}
+.rev{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;overflow:hidden}
+.rv{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-top:1px solid var(--line)}
+.rv:first-child{border-top:0}
+.rv div{flex:1;min-width:0}.rv small{display:block;color:var(--muted);font-weight:700;font-size:12.5px}.rv span{display:block;overflow-wrap:anywhere}
+.rv button{background:none;border:0;color:var(--bm);font-weight:800;font-size:13.5px;padding:4px 0;cursor:pointer}
+.bar{position:sticky;bottom:0;margin:0 -20px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--paper) 72%,transparent);display:grid;gap:10px}
+.bar .erro{background:var(--late-soft);color:var(--late);border-radius:12px;padding:10px 13px;font-weight:800;font-size:14px;margin:0}
+.btns{display:flex;gap:10px}
+.btn{flex:1;white-space:nowrap;min-height:56px;border:0;border-radius:16px;background:var(--ink);color:var(--paper);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.go{background:var(--bm);color:var(--bm-ink)}
+.btn.ghost{flex:none;background:transparent;border:1.5px solid var(--line);color:var(--ink);padding:0 20px}
+.btn[disabled]{opacity:.45}
+.ticket{position:relative;background:var(--ink);color:var(--paper);border-radius:24px;padding:26px 24px 22px;margin:6px 0 18px;-webkit-mask:radial-gradient(circle 13px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket small{color:color-mix(in srgb,var(--paper) 62%,transparent);font-weight:700;font-size:13px}
+.ticket .proto{font:700 clamp(40px,11vw,56px)/1 "Barlow Condensed",Manrope;letter-spacing:.01em;margin:6px 0 24px;overflow-wrap:anywhere}
+.ticket .tm{display:flex;justify-content:space-between;gap:14px;border-top:2px dashed color-mix(in srgb,var(--paper) 28%,transparent);padding-top:16px;font-weight:700;font-size:14.5px}
+.ticket .tm span{min-width:0}.ticket .tm span:last-child{white-space:nowrap;flex:none}.ticket .tm b{color:var(--sun);font-weight:800}
+.ticket.pulse{animation:pop .5s}
+.gain{display:inline-block;background:var(--sun);color:#121A17;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;margin:0 0 12px}
+.list .it{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 10px}
+.list .it b{display:block;font-size:16px}.list .it small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;margin-top:2px}
+.st{display:inline-block;margin-top:8px;border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px}
+.st.recebida{background:var(--warn-soft);color:var(--warn)}.st.aprovada{background:var(--ok-soft);color:var(--bm)}.st.recusada{background:var(--late-soft);color:var(--late)}
 .hide{display:none!important}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+canvas#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (min-width:700px){main{padding-top:44px}.tiles{grid-template-columns:1fr 1fr}.tile{min-height:120px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
   <header>
-    <div class="logo">ô</div>
-    <div><b>Demandô · Central BM</b><small>Prefeitura de Boca da Mata</small></div>
-    <button class="btn sec mini sair hide" id="sair" type="button">Sair</button>
+    <div class="logo" aria-hidden="true">ô</div>
+    <div class="brand"><b>Central de Demandas</b><span>Prefeitura de Boca da Mata</span></div>
+    <div class="hd-r"><span class="clock hide" id="clock" aria-live="off">0:00</span><button class="pill" id="acomp" type="button">Acompanhar</button></div>
   </header>
-
-  <main id="app"></main>
+  <div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <main id="stage" tabindex="-1"></main>
+  <div class="bar" id="bar"></div>
 </div>
+<canvas id="conf" aria-hidden="true"></canvas>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="../config.js"></script>
 <script>
 (function(){
 "use strict";
 const CFG = window.DEMANDO;
-const sb = window.supabase.createClient(CFG.url, CFG.anon, { auth: { storageKey: "central-auth", persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-const $app = document.getElementById("app"), $sair = document.getElementById("sair");
-const TIPOS = ["Card / arte","Cobertura (foto e/ou vídeo)","Matéria para o site","Nota oficial","Vídeo / reels","Divulgação de evento ou campanha","Material impresso","Carro de som / spot de rádio","Atendimento à imprensa","Outro"];
-const COM_EVENTO = ["Cobertura (foto e/ou vídeo)","Divulgação de evento ou campanha","Atendimento à imprensa"];
-const ROTULO = { recebida: "Recebida", aprovada: "Aprovada", recusada: "Recusada" };
+const API = (p, o) => fetch(CFG.url + p, Object.assign({ headers: { apikey: CFG.anon, Authorization: "Bearer " + CFG.anon, "Content-Type": "application/json" } }, o));
+const stage = document.getElementById("stage"), bar = document.getElementById("bar"), prog = document.getElementById("prog"), clock = document.getElementById("clock");
 
-function h(tag, attrs, ...kids){
+/* ---------- conteúdo ---------- */
+const IC = {
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  text:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  video:'<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+  mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  print:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  sound:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>',
+  mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+  dots:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+};
+const svg = k => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = IC[k]; return s; };
+const TIPOS = [
+  ["Card / arte", "image", "Post para as redes"],
+  ["Cobertura (foto e/ou vídeo)", "camera", "Alguém vai ao evento"],
+  ["Matéria para o site", "text", "Notícia publicada"],
+  ["Nota oficial", "shield", "Posicionamento ou esclarecimento"],
+  ["Vídeo / reels", "video", "Vídeo curto ou institucional"],
+  ["Divulgação de evento ou campanha", "mega", "Chamar o público"],
+  ["Material impresso", "print", "Banner, faixa, cartaz"],
+  ["Carro de som / spot de rádio", "sound", "Áudio para a cidade"],
+  ["Atendimento à imprensa", "mic", "Entrevista ou resposta"],
+  ["Outro", "dots", "Conta pra gente"]
+];
+const COM_EVENTO = ["Cobertura (foto e/ou vídeo)", "Divulgação de evento ou campanha", "Atendimento à imprensa"];
+const EXEMPLO = { "Card / arte": "Campanha de vacinação contra a gripe", "Cobertura (foto e/ou vídeo)": "Inauguração da quadra da escola", "Matéria para o site": "Obras na praça central", "Nota oficial": "Esclarecimento sobre o horário da coleta", "Vídeo / reels": "Vídeo do Dia do Servidor", "Divulgação de evento ou campanha": "Feira de saúde na praça", "Material impresso": "Faixa da campanha de trânsito", "Carro de som / spot de rádio": "Aviso da vacinação nos bairros", "Atendimento à imprensa": "Entrevista do secretário", "Outro": "O que você precisa" };
+const ETAPA = { "A fazer": "na fila de produção", "Em produção": "em produção", "Ajustes": "em ajustes", "Entregue": "entregue", "Postada": "publicada" };
+const PASSOS = ["tipo", "quando", "detalhes", "quem", "revisar"];
+
+/* ---------- estado ---------- */
+const lerJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(_){ return d; } };
+const gravaJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(_){} };
+const lembrada = lerJ("central-pessoa", {});
+const S = { tipos: [], evData: "", evHora: "", evLocal: "", prazo: "", titulo: "", desc: "", link: "", sec: lembrada.sec || "", nome: lembrada.nome || "", zap: lembrada.zap || "" };
+let passo = 0, t0 = 0, tick = null, secretarias = [];
+const ev = () => S.tipos.some(t => COM_EVENTO.includes(t));
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const br = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
+const digitos = s => String(s || "").replace(/\D/g, "");
+const mascara = s => { const d = digitos(s).slice(0, 11); return d.length > 7 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d; };
+
+function h(tag, a, ...kids){
   const e = document.createElement(tag);
-  for (const k in (attrs || {})){ const v = attrs[k]; if (v === false || v == null) continue; if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "class") e.className = v; else e.setAttribute(k, v === true ? "" : v); }
+  for (const k in (a || {})){ const v = a[k]; if (v == null || v === false) continue; if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "class") e.className = v; else if (k === "value") e.value = v; else e.setAttribute(k, v === true ? "" : v); }
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
   return e;
 }
-const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-const emailDe = u => { const [l, d] = CFG.emailCentral.split("@"); return l + "+" + norm(u) + "@" + d; };
-const guarda = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(_){} };
-const pega = k => { try { return localStorage.getItem(k) || ""; } catch(_){ return ""; } };
-const pad = n => String(n).padStart(2, "0");
-const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-const br = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "";
-const amanha = () => { const d = new Date(); d.setDate(d.getDate() + 1); return iso(d); };
-const msgErro = e => (e && e.message) ? e.message : "Não deu pra concluir agora. Tente de novo.";
-const tela = (...n) => $app.replaceChildren(...n.filter(x => x != null && x !== false));
+const fmt = s => Math.floor(s / 60) + ":" + pad(s % 60);
+function iniciaRelogio(){
+  if (t0) return; t0 = Date.now(); clock.classList.remove("hide");
+  tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); clock.textContent = fmt(s); clock.classList.toggle("meta", s < 60); }, 500);
+  clock.classList.add("meta");
+}
+function paraRelogio(){ clearInterval(tick); return t0 ? Math.max(1, Math.round((Date.now() - t0) / 1000)) : 0; }
 
-/* ---------- entrar / criar perfil ---------- */
-async function telaEntrada(aba){
-  aba = aba || "entrar";
-  $sair.classList.add("hide");
-  const erroBox = h("p", { class: "err hide", role: "alert" });
-  const falha = t => { erroBox.textContent = t; erroBox.classList.remove("hide"); };
-  const seg = h("div", { class: "seg", role: "tablist" },
-    h("button", { type: "button", role: "tab", "aria-selected": String(aba === "entrar"), onclick: () => telaEntrada("entrar") }, "Já tenho perfil"),
-    h("button", { type: "button", role: "tab", "aria-selected": String(aba === "criar"), onclick: () => telaEntrada("criar") }, "Criar perfil"));
-  let corpo;
-  if (aba === "entrar"){
-    const u = h("input", { id: "usuario", autocomplete: "username", autocapitalize: "none", autocorrect: "off", value: pega("central-usuario") });
-    const s = h("input", { id: "senha", type: "password", autocomplete: "current-password" });
-    const b = h("button", { class: "btn", type: "submit", id: "entrar" }, "Entrar");
-    corpo = h("form", { novalidate: true, onsubmit: async e => {
-      e.preventDefault(); b.disabled = true; erroBox.classList.add("hide");
-      const r = await sb.auth.signInWithPassword({ email: emailDe(u.value), password: s.value });
-      b.disabled = false;
-      if (r.error) return falha("Usuário ou senha incorretos.");
-      guarda("central-usuario", norm(u.value)); seguir();
-    } },
-      h("label", { class: "fl" }, "Usuário", u), h("label", { class: "fl" }, "Senha", s), b);
-  } else {
-    const dl = h("datalist", { id: "secs" });
-    sb.from("secretarias").select("nome").order("ordem").then(r => (r.data || []).forEach(x => dl.append(h("option", { value: x.nome }))));
-    const sec = h("input", { id: "secretaria", list: "secs", maxlength: "60", placeholder: "Ex.: Secretaria de Saúde", autocomplete: "off" });
-    const nome = h("input", { id: "nome", maxlength: "60", autocomplete: "name", placeholder: "Seu nome" });
-    const s1 = h("input", { id: "senha1", type: "password", autocomplete: "new-password", placeholder: "Mínimo 8 caracteres" });
-    const s2 = h("input", { id: "senha2", type: "password", autocomplete: "new-password" });
-    const b = h("button", { class: "btn", type: "submit", id: "criar" }, "Criar perfil");
-    corpo = h("form", { novalidate: true, onsubmit: async e => {
-      e.preventDefault(); erroBox.classList.add("hide");
-      if (sec.value.trim().length < 3 || nome.value.trim().length < 2) return falha("Escreva o nome da secretaria e o seu nome.");
-      if (s1.value.length < 8) return falha("A senha precisa ter pelo menos 8 caracteres.");
-      if (s1.value !== s2.value) return falha("As duas senhas não são iguais.");
-      b.disabled = true;
-      try {
-        const r = await fetch(CFG.url + "/functions/v1/criar-perfil", { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.anon, Authorization: "Bearer " + CFG.anon }, body: JSON.stringify({ acao: "criar_secretaria", secretaria: sec.value, nome: nome.value, senha: s1.value }) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || !j.ok){ b.disabled = false; return falha(j.erro || "Não deu pra criar o perfil agora."); }
-        guarda("central-usuario", j.usuario);
-        const l = await sb.auth.signInWithPassword({ email: emailDe(j.usuario), password: s1.value });
-        if (l.error){ b.disabled = false; return falha("Perfil criado, mas não consegui entrar. Use a aba Já tenho perfil. Seu usuário: " + j.usuario); }
-        guarda("central-novo-usuario", j.usuario); seguir();
-      } catch(_){ b.disabled = false; falha("Sem conexão. Tente de novo."); }
-    } },
-      h("label", { class: "fl" }, "Qual é a sua secretaria?", sec, dl), h("label", { class: "fl" }, "Seu nome", nome),
-      h("label", { class: "fl" }, "Crie uma senha", s1), h("label", { class: "fl" }, "Repita a senha", s2), b);
-  }
-  tela(h("h1", null, aba === "entrar" ? "Entrar" : "Criar perfil"),
-    h("p", { class: "sub" }, "Peça aqui cobertura, arte, nota e tudo que precisar da Comunicação. Leva menos de 1 minuto."),
-    seg, erroBox, h("div", { class: "card" }, corpo));
+/* ---------- moldura ---------- */
+function mostra(conteudo, botoes, voltou, foco){
+  const st = h("div", { class: "step" + (voltou ? " back" : "") }, conteudo); stage.replaceChildren(st);
+  const erro = h("p", { class: "erro", role: "alert", id: "erro", hidden: true });
+  bar.replaceChildren(...(botoes ? [erro, h("div", { class: "btns" }, ...botoes)] : []));
+  [...prog.children].forEach((i, k) => i.classList.toggle("on", passo != null && k <= passo));
+  prog.style.visibility = passo == null ? "hidden" : "visible";
+  if (foco !== false) { window.scrollTo(0, 0); }
+}
+function falha(t){ const e = document.getElementById("erro"); if (!e) return; e.textContent = t; e.hidden = false; e.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+const proximo = () => { passo++; tela(); };
+const anterior = () => { passo--; tela(true); };
+const btnVoltar = () => h("button", { class: "btn ghost", type: "button", id: "voltar", onclick: anterior }, "Voltar");
+function tela(voltou){ ({ 0: tTipo, 1: tQuando, 2: tDetalhes, 3: tQuem, 4: tRevisar })[passo](voltou); }
+
+/* ---------- 1 · o que ---------- */
+function tTipo(voltou){
+  const botao = h("button", { class: "btn", type: "button", id: "continuar", disabled: !S.tipos.length, onclick: () => { if (S.tipos.length) proximo(); } }, "Continuar");
+  const grade = h("div", { class: "tiles", id: "tipos" }, ...TIPOS.map(([nome, ic, sub]) => h("button", { type: "button", class: "tile", "aria-pressed": String(S.tipos.includes(nome)), onclick: e => {
+    iniciaRelogio(); const b = e.currentTarget, i = S.tipos.indexOf(nome);
+    if (i >= 0) S.tipos.splice(i, 1); else S.tipos.push(nome);
+    b.setAttribute("aria-pressed", String(i < 0)); botao.disabled = !S.tipos.length;
+    botao.textContent = S.tipos.length > 1 ? "Continuar com " + S.tipos.length + " pedidos" : "Continuar";
+  } }, h("span", { class: "ic" }, svg(ic)), h("b", null, nome), h("small", null, sub))));
+  mostra([h("h1", null, "O que você precisa?"), h("p", { class: "lead" }, "Toque em quantas opções quiser. Leva menos de 1 minuto."), grade], [botao], voltou);
+  if (S.tipos.length > 1) botao.textContent = "Continuar com " + S.tipos.length + " pedidos";
 }
 
-/* ---------- depois de entrar ---------- */
-let pessoa = null;
-async function seguir(){
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) return telaEntrada();
-  const p = await sb.from("pessoas").select("nome,papel,secretaria,ativo").eq("id", session.user.id).maybeSingle();
-  pessoa = p.data;
-  if (!pessoa) { await sb.auth.signOut(); return telaEntrada(); }
-  if (pessoa.papel !== "solicitante"){
-    await sb.auth.signOut(); $sair.classList.add("hide");
-    return tela(h("h1", null, "Acesso da equipe"), h("p", { class: "sub" }, "Esta página é só para as secretarias fazerem pedidos. A equipe da Comunicação entra no Demandô."),
-      h("a", { class: "btn", href: "../", style: "text-decoration:none" }, "Ir para o Demandô"));
-  }
-  if (!pessoa.ativo){ await sb.auth.signOut(); return tela(h("h1", null, "Acesso pausado"), h("p", { class: "sub" }, "Fale com a Comunicação para liberar o seu acesso.")); }
-  $sair.classList.remove("hide"); $sair.onclick = async () => { await sb.auth.signOut(); telaEntrada(); };
-  telaPedido();
+/* ---------- 2 · quando ---------- */
+function tQuando(voltou){
+  const e = ev(), campo = e ? "evData" : "prazo";
+  const dias = []; for (let i = 1; i <= 21; i++){ const d = new Date(); d.setDate(d.getDate() + i); dias.push(d); }
+  const nomeDia = d => d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), nomeMes = d => d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+  const outra = h("input", { type: "date", id: "outra-data", min: iso(dias[0]), value: dias.some(d => iso(d) === S[campo]) ? "" : S[campo], "aria-label": "Escolher outra data" });
+  const faixa = h("div", { class: "days", id: "dias", role: "group", "aria-label": "Datas" }, ...dias.map(d => h("button", { type: "button", class: "day", "data-d": iso(d), "aria-pressed": String(S[campo] === iso(d)), onclick: () => { S[campo] = iso(d); outra.value = ""; [...faixa.children].forEach(x => x.setAttribute("aria-pressed", String(x.dataset.d === S[campo]))); } },
+    h("span", null, nomeDia(d)), h("b", null, String(d.getDate())), h("em", null, nomeMes(d)))));
+  outra.addEventListener("change", () => { S[campo] = outra.value; [...faixa.children].forEach(x => x.setAttribute("aria-pressed", "false")); });
+  const hora = h("input", { type: "time", id: "hora", value: S.evHora, onchange: x => S.evHora = x.target.value });
+  const local = h("input", { type: "text", id: "local", maxlength: "200", placeholder: "Ex.: Praça Central, Escola José Patrício", value: S.evLocal, oninput: x => S.evLocal = x.target.value, autocomplete: "off" });
+  const prazoExtra = h("input", { type: "date", id: "prazo", min: iso(dias[0]), value: S.prazo, onchange: x => S.prazo = x.target.value });
+  const mistoEv = e && S.tipos.some(t => !COM_EVENTO.includes(t));
+  const corpo = [h("h1", null, e ? "Quando vai acontecer?" : "Para quando você precisa?"), h("p", { class: "lead" }, e ? "Escolha o dia do evento e diga onde vai ser." : "Escolha o dia em que o material precisa estar pronto."), faixa,
+    h("label", { class: "fl" }, "Ou escolha outra data", outra)];
+  if (e) corpo.push(h("div", { class: "row2" }, h("label", { class: "fl" }, "Hora", hora), h("span")), h("label", { class: "fl" }, "Onde", local));
+  if (mistoEv) corpo.push(h("label", { class: "fl" }, "Material pronto até", h("small", null, "Opcional. Para o card, o vídeo ou a nota que também pediu."), prazoExtra));
+  corpo.push(h("div", { class: "note" }, "Pedidos precisam chegar com 24 horas de antecedência, para a equipe conseguir se organizar."));
+  mostra(corpo, [btnVoltar(), h("button", { class: "btn", type: "button", id: "continuar", onclick: () => {
+    if (!S[campo]) return falha(e ? "Escolha o dia do evento." : "Escolha até quando o material precisa estar pronto.");
+    if (e && !S.evLocal.trim()) return falha("Diga onde vai ser o evento.");
+    const alvo = new Date(S[campo] + "T" + (e && S.evHora ? S.evHora : "23:59") + ":00");
+    if (alvo.getTime() < Date.now() + 24 * 3600e3) return falha("Precisa de pelo menos 24 horas de antecedência. Escolha uma data mais à frente.");
+    proximo(); } }, "Continuar")], voltou);
+  setTimeout(() => { const sel = faixa.querySelector('[aria-pressed=true]'); if (sel) sel.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
 }
 
-/* ---------- novo pedido ---------- */
-function telaPedido(feito){
-  const sel = new Set();
-  const erroBox = h("p", { class: "err hide", role: "alert" });
-  const falha = t => { erroBox.textContent = t; erroBox.classList.remove("hide"); erroBox.scrollIntoView({ block: "center", behavior: "smooth" }); };
-  const evento = h("div", { class: "hide", id: "bloco-evento" });
-  const dataEv = h("input", { type: "date", id: "evento-data", min: amanha() });
-  const horaEv = h("input", { type: "time", id: "evento-hora" });
-  const localEv = h("input", { id: "evento-local", maxlength: "200", placeholder: "Onde vai ser" });
-  evento.append(h("div", { class: "row2" }, h("label", { class: "fl" }, "Data do evento", dataEv), h("label", { class: "fl" }, "Hora", horaEv)), h("label", { class: "fl" }, "Local", localEv));
-  const prazoLbl = h("span", null, "Para quando precisa estar pronto?");
-  const prazo = h("input", { type: "date", id: "prazo", min: amanha() });
-  const chips = h("div", { class: "chips", id: "tipos" }, ...TIPOS.map(t => h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: e => {
-    const b = e.currentTarget; if (sel.has(t)){ sel.delete(t); b.setAttribute("aria-pressed", "false"); } else { sel.add(t); b.setAttribute("aria-pressed", "true"); }
-    const ev = TIPOS.some(x => sel.has(x) && COM_EVENTO.includes(x)); evento.classList.toggle("hide", !ev);
-    prazoLbl.textContent = ev ? "Prazo para entrega do material (opcional)" : "Para quando precisa estar pronto?";
-  } }, t)));
-  const titulo = h("input", { id: "titulo", maxlength: "120", placeholder: "Ex.: Campanha de vacinação contra a gripe" });
-  const desc = h("textarea", { id: "descricao", maxlength: "1000", placeholder: "O quê, quem e onde, em 2 ou 3 linhas" });
-  const zap = h("input", { id: "whatsapp", type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "(82) 9 0000-0000", value: pega("central-whatsapp") });
-  const link = h("input", { id: "link", type: "url", maxlength: "500", placeholder: "Link do Drive com fotos, logo, texto (opcional)" });
-  const obs = h("textarea", { id: "obs", maxlength: "1000", placeholder: "Opcional", style: "min-height:64px" });
-  const b = h("button", { class: "btn", type: "submit", id: "enviar" }, "Enviar pedido");
-  const form = h("form", { novalidate: true, onsubmit: async e => {
-    e.preventDefault(); erroBox.classList.add("hide");
-    if (!sel.size) return falha("Escolha o que você precisa.");
-    if (titulo.value.trim().length < 3) return falha("Dê um título ao pedido.");
-    if (desc.value.trim().length < 3) return falha("Descreva rapidamente o pedido.");
-    if (zap.value.replace(/\D/g, "").length < 8) return falha("Informe um WhatsApp para a equipe falar com você.");
-    const ev = [...sel].some(x => COM_EVENTO.includes(x));
-    if (ev && (!dataEv.value || !localEv.value.trim())) return falha("Informe a data e o local do evento.");
-    if (!ev && !prazo.value) return falha("Informe até quando o material precisa estar pronto.");
-    const alvo = new Date((ev ? dataEv.value : prazo.value) + "T" + (ev && horaEv.value ? horaEv.value : "23:59") + ":00");
-    if (alvo.getTime() < Date.now() + 24 * 3600e3) return falha("O pedido precisa chegar com pelo menos 24 horas de antecedência.");
-    b.disabled = true;
-    guarda("central-whatsapp", zap.value.trim());
-    const { data: { session } } = await sb.auth.getSession();
-    const r = await sb.from("solicitacoes").insert({ perfil_id: session.user.id, whatsapp: zap.value.trim(), tipos: [...sel], titulo: titulo.value, descricao: desc.value,
-      evento_data: ev ? dataEv.value : null, evento_hora: ev && horaEv.value ? horaEv.value : null, evento_local: ev ? localEv.value.trim() : null,
-      prazo: prazo.value || null, link: link.value.trim() || null, obs: obs.value.trim() || null }).select("protocolo").single();
-    b.disabled = false;
-    if (r.error) return falha(msgErro(r.error));
-    telaPedido(r.data.protocolo);
-  } },
-    erroBox, h("p", { class: "hint", style: "margin:0 0 8px" }, "O que você precisa? (pode marcar mais de um)"), chips, h("div", { style: "height:16px" }),
-    h("label", { class: "fl" }, "Título", titulo), h("label", { class: "fl" }, "Descrição curta", desc), evento,
-    h("label", { class: "fl" }, prazoLbl, prazo), h("label", { class: "fl" }, "Seu WhatsApp", zap),
-    h("label", { class: "fl" }, "Anexos", link), h("label", { class: "fl" }, "Observações", obs), b);
-  const ok = !feito ? null : h("div", { class: "ok", id: "ok-protocolo" }, "Pedido enviado! Guarde o protocolo:", h("div", { class: "proto" }, feito), h("div", { style: "font-weight:600;font-size:14px" }, "A Comunicação vai analisar e você acompanha o andamento abaixo."));
-  const novo = pega("central-novo-usuario"); if (novo) guarda("central-novo-usuario", null);
-  tela(h("span", { class: "tag" }, "BM · " + (pessoa.secretaria || "")), h("h1", null, "Nova demanda"),
-    h("p", { class: "sub" }, "Olá, " + pessoa.nome.split(" ")[0] + "."),
-    novo ? h("div", { class: "ok", style: "margin-bottom:14px" }, "Perfil criado! Para voltar depois, o seu usuário é:", h("div", { class: "proto" }, novo)) : null,
-    ok, ok ? h("div", { style: "height:14px" }) : null, h("div", { class: "card" }, form), h("div", { id: "meus" }));
-  carregaMeus();
+/* ---------- 3 · detalhes ---------- */
+function tDetalhes(voltou){
+  const titulo = h("input", { type: "text", id: "titulo", maxlength: "120", placeholder: "Ex.: " + (EXEMPLO[S.tipos[0]] || "Do que se trata"), value: S.titulo, oninput: x => S.titulo = x.target.value, autocomplete: "off" });
+  const cont = h("span", { class: "count" }, S.desc.length + "/400");
+  const desc = h("textarea", { id: "descricao", maxlength: "400", placeholder: "O quê, quem e onde, em 2 ou 3 linhas.", oninput: x => { S.desc = x.target.value; cont.textContent = S.desc.length + "/400"; } }); desc.value = S.desc;
+  const link = h("input", { type: "url", id: "link", maxlength: "500", placeholder: "Cole o link do Drive", value: S.link, oninput: x => S.link = x.target.value });
+  const blocoLink = h("label", { class: "fl", hidden: !S.link }, "Link dos anexos", link);
+  const mais = h("button", { type: "button", class: "more", id: "mais", hidden: !!S.link, onclick: () => { blocoLink.hidden = false; mais.hidden = true; link.focus(); } }, "Tem fotos, logo ou texto-base? Adicione um link");
+  mostra([h("h1", null, "Conta o essencial"), h("p", { class: "lead" }, "Uma linha de título e poucas linhas de descrição bastam."),
+    h("label", { class: "fl" }, "Título do pedido", titulo), h("label", { class: "fl" }, "Descrição", desc, cont), mais, blocoLink],
+    [btnVoltar(), h("button", { class: "btn", type: "button", id: "continuar", onclick: () => {
+      if (S.titulo.trim().length < 3) return falha("Dê um título ao pedido.");
+      if (S.desc.trim().length < 3) return falha("Escreva uma descrição curta.");
+      if (S.link.trim() && !/^https?:\/\//i.test(S.link.trim())) return falha("O link precisa começar com http:// ou https://");
+      proximo(); } }, "Continuar")], voltou);
 }
 
-async function carregaMeus(){
-  const box = document.getElementById("meus"); if (!box) return;
-  const r = await sb.rpc("minhas_solicitacoes");
-  if (r.error || !r.data || !r.data.length) return;
-  box.replaceChildren(h("div", { class: "card" }, h("b", { style: "font-size:17px;display:block;margin-bottom:10px" }, "Meus pedidos"),
-    ...r.data.map(x => h("div", { class: "item", "data-protocolo": x.protocolo },
-      h("b", null, x.titulo), h("div", { class: "hint" }, x.protocolo + " · " + x.tipos.join(", ")),
-      h("span", { class: "badge b-" + x.status }, x.status === "aprovada" && x.etapa ? "Aprovada · " + x.etapa : ROTULO[x.status]),
-      x.status === "recusada" && x.motivo ? h("div", { class: "hint", style: "margin-top:6px" }, "Motivo: " + x.motivo) : null))));
+/* ---------- 4 · quem ---------- */
+function tQuem(voltou){
+  const sec = h("input", { type: "text", id: "secretaria", maxlength: "60", placeholder: "Ex.: Secretaria de Saúde", value: S.sec, oninput: x => { S.sec = x.target.value; marca(); }, autocomplete: "organization" });
+  const chips = h("div", { class: "chips", id: "secs" }, ...secretarias.map(n => h("button", { type: "button", class: "chip", "aria-pressed": String(S.sec === n), onclick: () => { S.sec = n; sec.value = n; marca(); } }, n)));
+  const marca = () => [...chips.children].forEach(c => c.setAttribute("aria-pressed", String(c.textContent === S.sec)));
+  const nome = h("input", { type: "text", id: "nome", maxlength: "60", placeholder: "Seu nome", value: S.nome, oninput: x => S.nome = x.target.value, autocomplete: "name" });
+  const zap = h("input", { type: "tel", id: "whatsapp", inputmode: "tel", placeholder: "(82) 9 0000-0000", value: S.zap, autocomplete: "tel", oninput: x => { x.target.value = mascara(x.target.value); S.zap = x.target.value; } });
+  mostra([h("h1", null, "Quem está pedindo?"), h("p", { class: "lead" }, "A equipe usa o seu WhatsApp para tirar dúvidas. Fica salvo neste aparelho para os próximos pedidos."),
+    h("label", { class: "fl" }, "Secretaria ou setor", sec), secretarias.length ? chips : null,
+    h("label", { class: "fl" }, "Seu nome", nome), h("label", { class: "fl" }, "WhatsApp", zap)],
+    [btnVoltar(), h("button", { class: "btn", type: "button", id: "continuar", onclick: () => {
+      if (S.sec.trim().length < 3) return falha("Escreva o nome da sua secretaria ou setor.");
+      if (S.nome.trim().length < 2) return falha("Escreva o seu nome.");
+      if (digitos(S.zap).length < 10) return falha("Confira o WhatsApp, com DDD.");
+      gravaJ("central-pessoa", { sec: S.sec.trim(), nome: S.nome.trim(), zap: S.zap }); proximo(); } }, "Continuar")], voltou);
+  marca();
 }
 
-seguir();
+/* ---------- 5 · revisar e enviar ---------- */
+function tRevisar(voltou){
+  const e = ev(), linha = (rot, val, vai) => h("div", { class: "rv" }, h("div", null, h("small", null, rot), h("span", null, val)), h("button", { type: "button", onclick: () => { passo = vai; tela(true); } }, "Editar"));
+  const quando = e ? br(S.evData) + (S.evHora ? " às " + S.evHora : "") + " · " + S.evLocal + (S.prazo ? " · material até " + br(S.prazo) : "") : "Pronto até " + br(S.prazo);
+  const isca = h("input", { class: "hp", type: "text", name: "site", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
+  const enviar = h("button", { class: "btn go", type: "button", id: "enviar", onclick: async () => {
+    enviar.disabled = true; enviar.textContent = "Enviando...";
+    try {
+      const r = await API("/functions/v1/receber-solicitacao", { method: "POST", body: JSON.stringify({ secretaria: S.sec, solicitante: S.nome, whatsapp: S.zap, tipos: S.tipos, titulo: S.titulo, descricao: S.desc,
+        evento_data: e ? S.evData : null, evento_hora: e && S.evHora ? S.evHora : null, evento_local: e ? S.evLocal : null, prazo: S.prazo || (e ? null : S.prazo) || null, link: S.link.trim() || null, site: isca.value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok){ enviar.disabled = false; enviar.textContent = "Enviar pedido"; return falha(j.erro || "Não deu pra enviar agora. Tente de novo."); }
+      const seg = paraRelogio(), lista = lerJ("central-pedidos", []); lista.unshift({ p: j.protocolo, t: S.titulo, em: Date.now() }); gravaJ("central-pedidos", lista.slice(0, 30));
+      feito(j.protocolo, seg, lista.length);
+    } catch(_){ enviar.disabled = false; enviar.textContent = "Enviar pedido"; falha("Sem conexão. Confira a internet e tente de novo."); }
+  } }, "Enviar pedido");
+  mostra([h("h1", null, "Tudo certo?"), h("p", { class: "lead" }, "Confira antes de enviar."),
+    h("div", { class: "rev" }, linha("Pedido", S.tipos.join(", "), 0), linha(e ? "Quando e onde" : "Prazo", quando, 1), linha(S.titulo, S.desc, 2), linha("Quem pede", S.nome + " · " + S.sec + " · " + S.zap, 3)), isca],
+    [btnVoltar(), enviar], voltou);
+}
+
+/* ---------- pronto ---------- */
+function feito(protocolo, seg, total){
+  passo = null; clock.classList.add("hide");
+  const rapido = seg > 0 && seg < 60;
+  const copiar = h("button", { class: "btn", type: "button", id: "copiar", onclick: async e => { try { await navigator.clipboard.writeText(protocolo); e.currentTarget.textContent = "Protocolo copiado"; } catch(_){ e.currentTarget.textContent = protocolo; } } }, "Copiar protocolo");
+  const outro = h("button", { class: "btn ghost", type: "button", id: "outro", onclick: () => { Object.assign(S, { tipos: [], evData: "", evHora: "", evLocal: "", prazo: "", titulo: "", desc: "", link: "" }); t0 = 0; clock.textContent = "0:00"; passo = 0; tela(); } }, "Fazer outro pedido");
+  mostra([rapido ? h("span", { class: "gain" }, "Pedido em menos de 1 minuto") : null, h("h1", null, "Pedido enviado!"),
+    h("p", { class: "lead" }, total > 1 ? "Esse já é o seu " + total + "º pedido por aqui. A Comunicação vai analisar e você acompanha o andamento." : "A Comunicação vai analisar e você acompanha o andamento."),
+    h("div", { class: "ticket pulse", id: "ticket" }, h("small", null, "Protocolo"), h("div", { class: "proto", id: "protocolo" }, protocolo),
+      h("div", { class: "tm" }, h("span", null, S.titulo.length > 34 ? S.titulo.slice(0, 33) + "…" : S.titulo), seg ? h("span", null, "Pronto em ", h("b", null, seg + " s")) : null))],
+    [copiar, outro]);
+  confete();
+}
+
+/* ---------- acompanhar ---------- */
+async function acompanhar(){
+  passo = null; clock.classList.add("hide");
+  const lista = lerJ("central-pedidos", []), zap = h("input", { type: "tel", id: "ac-zap", inputmode: "tel", placeholder: "(82) 9 0000-0000", value: lembrada.zap || S.zap, oninput: x => x.target.value = mascara(x.target.value) });
+  const proto = h("input", { type: "text", id: "ac-proto", placeholder: "BDM-000000-XXXX", autocapitalize: "characters", autocomplete: "off" });
+  const saida = h("div", { class: "list", id: "ac-lista" });
+  const busca = async protocolos => {
+    saida.replaceChildren(h("p", { class: "lead" }, "Buscando..."));
+    const r = await API("/rest/v1/rpc/consultar_solicitacoes", { method: "POST", body: JSON.stringify({ p_protocolos: protocolos, p_whatsapp: zap.value }) });
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !Array.isArray(d)) return saida.replaceChildren(h("p", { class: "lead" }, "Não deu pra consultar agora. Tente de novo."));
+    if (!d.length) return saida.replaceChildren(h("p", { class: "lead" }, "Não encontrei pedidos com esses dados. Confira o protocolo e o WhatsApp usado no pedido."));
+    saida.replaceChildren(...d.map(x => h("div", { class: "it", "data-protocolo": x.protocolo }, h("b", null, x.titulo), h("small", null, x.protocolo + " · " + x.tipos.join(", ")),
+      h("span", { class: "st " + x.status }, x.status === "recebida" ? "Recebida, na análise da Comunicação" : x.status === "aprovada" ? "Aprovada" + (x.etapa ? ", " + (ETAPA[x.etapa] || x.etapa) : "") : "Não aprovada"),
+      x.status === "recusada" && x.motivo ? h("small", { style: "margin-top:6px" }, "Motivo: " + x.motivo) : null)));
+  };
+  mostra([h("h1", null, "Acompanhar pedidos"), h("p", { class: "lead" }, lista.length ? "Seus pedidos feitos neste aparelho. Confirme o WhatsApp usado." : "Digite o protocolo e o WhatsApp usado no pedido."),
+    h("label", { class: "fl" }, "WhatsApp do pedido", zap), lista.length ? null : h("label", { class: "fl" }, "Protocolo", proto), saida],
+    [h("button", { class: "btn ghost", type: "button", id: "ac-voltar", onclick: () => { passo = 0; tela(true); } }, "Voltar"),
+     h("button", { class: "btn", type: "button", id: "ac-buscar", onclick: () => { const ps = lista.length ? lista.map(x => x.p) : [proto.value.trim().toUpperCase()]; if (digitos(zap.value).length < 10) return falha("Confira o WhatsApp, com DDD."); if (!ps[0]) return falha("Digite o protocolo."); busca(ps); } }, "Ver andamento")]);
+  if (lista.length && digitos(zap.value).length >= 10) busca(lista.map(x => x.p));
+}
+
+/* ---------- confete (só quando o pedido sai) ---------- */
+function confete(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.getElementById("conf"), c = cv.getContext("2d"), W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio;
+  const cores = ["#0E7A4D", "#F5B82E", "#F28C28", "#121A17", "#3FCB8B"], ps = Array.from({ length: 90 }, () => ({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .32, vx: (Math.random() - .5) * 16 * devicePixelRatio, vy: (-Math.random() * 14 - 4) * devicePixelRatio, r: (4 + Math.random() * 6) * devicePixelRatio, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cores[Math.floor(Math.random() * cores.length)] }));
+  let f = 0; (function anda(){ c.clearRect(0, 0, W, H); ps.forEach(p => { p.vy += .42 * devicePixelRatio; p.x += p.vx; p.y += p.vy; p.a += p.va; c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); c.restore(); }); if (++f < 110) requestAnimationFrame(anda); else c.clearRect(0, 0, W, H); })();
+}
+
+document.getElementById("acomp").addEventListener("click", acompanhar);
+API("/rest/v1/secretarias?select=nome&order=ordem").then(r => r.json()).then(d => { if (Array.isArray(d)) secretarias = d.map(x => x.nome); }).catch(() => {});
+tela();
 })();
 </script>
 </body>
