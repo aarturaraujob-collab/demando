@@ -324,7 +324,8 @@ rep('  function panelSenha(box){', open(os.path.join(aqui, "solicitacoes_panel.j
 
 # 23) Início: botão "N solicitações chegaram" (pedidos da Central ainda sem equipe), só pro admin
 rep('    $("#shotBtn").hidden = view !== "today";', '    $("#shotBtn").hidden = view !== "today"; updSolic();')
-rep('  function panelSenha(box){', """  const novasSolic = () => items.filter(i => /Protocolo: BDM-\\d{6}-/.test(i.obs || "") && i.status === "A fazer" && !(i.equipe || []).length && !i.canceladaEm && !i.arquivadaEm);
+rep('  function panelSenha(box){', """  let nSolic = 0, tSolic = 0;
+  const novasSolic = () => { if (Date.now() - tSolic > 20000 && window.DEMANDO_API && window.DEMANDO_API.sb){ tSolic = Date.now(); window.DEMANDO_API.sb.from("solicitacoes").select("id",{count:"exact",head:true}).eq("status","recebida").then(r => { if (!r.error && r.count !== nSolic){ nSolic = r.count; updSolic(); } }); } return {length:nSolic}; };
   function updSolic(){
     const b = $("#solicBtn"); if (!b) return;
     let n = 0; try { n = role === "admin" ? novasSolic().length : 0; } catch(e){}
