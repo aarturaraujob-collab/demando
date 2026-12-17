@@ -22,7 +22,7 @@ async def main():
       r=sql("select titulo, arte from public.demandas where titulo like 'ARTE-T%' order by titulo"); chk("gravou arte=true só na de arte", [(x['titulo'],x['arte']) for x in r]==[("ARTE-T arte",True),("ARTE-T comum",False)], r)
       t=await A.locator("#view").inner_text(); chk("aba Artes mostra a arte e não a comum", "ARTE-T arte" in t and "ARTE-T comum" not in t)
       await A.click("#tabbar [data-view=board]"); await A.wait_for_timeout(600); t=await A.locator("#view").inner_text(); chk("Quadro mostra a comum e não a arte", "ARTE-T comum" in t and "ARTE-T arte" not in t)
-      await A.click("#tabbar [data-view=today]"); await A.wait_for_timeout(600); t=await A.locator("#view").inner_text(); chk("Início não mostra a arte", "ARTE-T arte" not in t)
+      await A.click("#tabbar [data-view=today]"); await A.wait_for_timeout(600); t=await A.locator("#view").inner_text(); chk("Início mostra a arte também", "ARTE-T arte" in t)
       await A.screenshot(path="/tmp/arte_board.png")
       chk("sem erro de JS", not errs, errs)
     finally:

@@ -11,7 +11,7 @@ def aplicar(h):
     h = _rep(h, '  let checklist = [], fStatus = "A fazer", fPri = "Média", calMonth = null, calSel = null;',
         '  let checklist = [], fStatus = "A fazer", fPri = "Média", calMonth = null, calSel = null, fArte = "Demanda comum";\n'
         '  const ARTE_OPC = ["Demanda comum", "Arte (designer)"];\n'
-        '  function refItems(){ if (rawItems) items = rawItems.filter(i => areaIds().includes(i.frente) && !!i.arte === (view === "artes")); }')
+        '  function refItems(){ if (rawItems) items = rawItems.filter(i => areaIds().includes(i.frente) && (view === "today" || !!i.arte === (view === "artes"))); }')
     h = _rep(h, 'items = rawItems.filter(i => areaIds().includes(i.frente));', 'refItems();', 2)
     h = _rep(h, 'view = v; calSel = null; savePrefs(); render(); scrollTopApp();', 'view = v; calSel = null; refItems(); savePrefs(); render(); scrollTopApp();')
     # menu

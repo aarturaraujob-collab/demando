@@ -1428,7 +1428,7 @@ body.is-staff .fsel:has(#pessoa){display:none}
   let db = null, col = null, editing = null, frente = "fed", canWrite = true;
   let checklist = [], fStatus = "A fazer", fPri = "Média", calMonth = null, calSel = null, fArte = "Demanda comum";
   const ARTE_OPC = ["Demanda comum", "Arte (designer)"];
-  function refItems(){ if (rawItems) items = rawItems.filter(i => areaIds().includes(i.frente) && !!i.arte === (view === "artes")); }
+  function refItems(){ if (rawItems) items = rawItems.filter(i => areaIds().includes(i.frente) && (view === "today" || !!i.arte === (view === "artes"))); }
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -4083,6 +4083,6 @@ body.is-staff .fsel:has(#pessoa){display:none}
 })();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
-<script>window.__BUILD="09c8076c20";</script>
+<script>window.__BUILD="6d408fefa5";</script>
 </body>
 </html>
